@@ -191,7 +191,7 @@ function Hero() {
               animate={{ opacity: 1, y: 0, x: 0 }}
               transition={{ delay: 0.6, duration: 0.7 }}
               whileHover={{ y: -4 }}
-              className="absolute -bottom-6 left-2 sm:bottom-auto sm:-bottom-5 sm:-left-6 glass-strong rounded-2xl p-3 sm:p-4 shadow-float flex items-center gap-3 max-w-[200px] sm:max-w-[220px]"
+              className="absolute bottom-17 left-1 sm:-bottom-5 sm:-left-6 glass-strong rounded-2xl p-3 sm:p-4 shadow-float flex items-center gap-3 max-w-[200px] sm:max-w-[220px]"
             >
               <div className="grid place-items-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/15 text-primary shrink-0">
                 <BadgeCheck className="w-5 h-5 sm:w-6 sm:h-6" />

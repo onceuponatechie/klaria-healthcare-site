@@ -941,6 +941,12 @@ function Testimonials() {
     },
   ];
   const [active, setActive] = useState(0);
+  useEffect(() => {
+  const interval = setInterval(() => {
+    setActive((current) => (current + 1) % reviews.length);
+  }, 5500);
+  return () => clearInterval(interval);
+}, [reviews.length]);
   const r = reviews[active];
 
   return (

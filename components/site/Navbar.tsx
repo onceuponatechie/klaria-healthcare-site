@@ -82,7 +82,7 @@ export function Navbar() {
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="hidden sm:block">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold shadow-glass hover:bg-primary/90 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-5 py-3 text-sm font-semibold shadow-glass hover:bg-primary/90 transition-colors"
                 >
                   <Calendar className="w-4 h-4" />
                   Book Appointment

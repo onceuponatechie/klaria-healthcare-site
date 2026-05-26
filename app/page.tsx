@@ -577,7 +577,7 @@ const CYCLE_STATS = [
     body: "One collaborative team; never siloed, never rushed, never on autopilot.",
   },
   {
-    value: 4.9,
+    value: 4.8,
     suffix: "/5",
     title: "Average review score",
     body: "From 1,200+ verified reviews on Google, Healthgrades, and Zocdoc.",
@@ -858,7 +858,7 @@ function DoctorsMarquee() {
                 </p>
                 <div className="mt-3 flex items-center gap-3 text-xs text-background/85">
                   <span className="inline-flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-primary text-primary" /> 4.9
+                    <Star className="w-3 h-3 fill-primary text-primary" /> 4.8
                   </span>
                   <span className="w-1 h-1 rounded-full bg-background/40" />
                   <span>{d.years} yrs experience</span>
@@ -1054,7 +1054,7 @@ function Testimonials() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Would recommend</p>
-              <p className="font-bold text-foreground">98% of patients</p>
+              <p className="font-bold text-foreground">96% of patients</p>
             </div>
           </motion.div>
         </div>

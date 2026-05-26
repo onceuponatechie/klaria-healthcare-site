@@ -25,7 +25,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
-import heroConsult from "@/assets/hero-consult.jpg";
+import heroConsult from "@/assets/hero-consult.webp";
 import sDent from "@/assets/service-dentistry.jpg";
 import sOpt from "@/assets/service-optometry.jpg";
 import sPhy from "@/assets/service-physio.jpg";

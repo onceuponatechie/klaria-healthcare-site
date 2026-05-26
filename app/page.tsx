@@ -846,12 +846,6 @@ function DoctorsMarquee() {
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/15 to-transparent" />
-              <div className="absolute top-4 left-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full glass-strong px-2.5 py-1 text-[10px] font-semibold text-foreground uppercase tracking-wider">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />{" "}
-                  In session
-                </span>
-              </div>
               <div className="absolute top-4 right-4 grid place-items-center w-9 h-9 rounded-full bg-background/95 text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                 <ArrowUpRight className="w-4 h-4" />
               </div>

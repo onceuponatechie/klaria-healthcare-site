@@ -135,7 +135,7 @@ function Hero() {
             </MagneticButton>
           </Reveal>
 
-          <Reveal delay={0.9}>
+          <Reveal delay={0.5}>
             <motion.div
               whileHover={{ y: -3 }}
               className="mt-6 rounded-3xl bg-card p-5 sm:p-6 shadow-soft flex items-center gap-5 max-w-md"
@@ -156,7 +156,7 @@ function Hero() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1 text-foreground font-bold text-base">
-                  4.9 <Star className="w-4 h-4 fill-primary text-primary" />
+                  4.8 <Star className="w-4 h-4 fill-primary text-primary" />
                   <span className="text-muted-foreground font-normal text-sm ml-1">
                     / 1,200+ reviews
                   </span>

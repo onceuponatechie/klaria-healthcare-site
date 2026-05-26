@@ -29,10 +29,10 @@ import heroConsult from "@/assets/hero-consult.jpg";
 import sDent from "@/assets/service-dentistry.jpg";
 import sOpt from "@/assets/service-optometry.jpg";
 import sPhy from "@/assets/service-physio.jpg";
-import doc1 from "@/assets/doctor-1.jpg";
-import doc2 from "@/assets/doctor-2.jpg";
-import doc3 from "@/assets/doctor-3.jpg";
-import doc4 from "@/assets/doctor-4.jpg";
+import doc1 from "@/assets/client-1.webp";
+import doc2 from "@/assets/client-2.webp";
+import doc3 from "@/assets/client-3.webp";
+import doc4 from "@/assets/client-4.webp";
 import act1 from "@/assets/doc-action-1.jpg";
 import act2 from "@/assets/doc-action-2.jpg";
 import act3 from "@/assets/doc-action-3.jpg";
@@ -932,7 +932,7 @@ function Testimonials() {
       location: "Queens, NY",
     },
     {
-      name: "Priya Sharma",
+      name: "Shay Shar",
       role: "Family Dentistry",
       quote:
         "Calm, beautiful, modern. My kids ask to come back. That's a first.",

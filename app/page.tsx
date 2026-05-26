@@ -39,7 +39,7 @@ import act3 from "@/assets/doc-action-3.jpg";
 import act4 from "@/assets/doc-action-4.jpg";
 import act5 from "@/assets/doc-action-5.jpg";
 import whyCalm from "@/assets/why-calm.jpg";
-import whyDoctor from "@/assets/why-doctor.jpg";
+import whyDoctor from "@/assets/why-doctor.webp";
 import blog1 from "@/assets/blog-1.jpg";
 import blog2 from "@/assets/blog-2.jpg";
 import blog3 from "@/assets/blog-3.jpg";

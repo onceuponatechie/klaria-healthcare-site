@@ -10,7 +10,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="pt-16 sm:pt-20"
+      className="pt-10 sm:pt-14"
     >
       {children}
     </motion.main>

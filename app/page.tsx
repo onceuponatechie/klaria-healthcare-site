@@ -28,7 +28,7 @@ import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import heroConsult from "@/assets/hero-consult.webp";
 import sDent from "@/assets/service-dentistry.jpg";
 import sOpt from "@/assets/service-optometry.jpg";
-import sPhy from "@/assets/service-physio.jpg";
+import sPhy from "@/assets/service-physio.webp";
 import doc1 from "@/assets/client-1.webp";
 import doc2 from "@/assets/client-2.webp";
 import doc3 from "@/assets/client-3.webp";

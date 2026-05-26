@@ -1114,7 +1114,7 @@ function BlogGrid() {
         <div className="max-w-xl space-y-4">
           <SectionEyebrow>From the journal</SectionEyebrow>
           <h2 className="text-4xl sm:text-6xl font-extrabold tracking-tighter text-foreground text-balance leading-[0.95]">
-            Stories worth slowing down for.
+            Tips worth slowing down for.
           </h2>
         </div>
         <Link

@@ -488,7 +488,7 @@ function ShowDontTellCards() {
               </span>
             </div>
             <p className="text-xl sm:text-2xl font-bold tracking-tight leading-tight">
-              Spaces designed to lower your pulse.
+              Rooms designed to lower your pulse.
             </p>
             <p className="text-sm text-background/80">
               Soft lighting, real plants, no fluorescent buzz.

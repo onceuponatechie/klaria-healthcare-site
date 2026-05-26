@@ -11,7 +11,6 @@ const links = [
   { to: "/about", label: "About" },
   { to: "/services", label: "Services" },
   { to: "/blog", label: "Blog" },
-  { to: "/contact", label: "Contact" },
 ] as const;
 
 export function Navbar() {

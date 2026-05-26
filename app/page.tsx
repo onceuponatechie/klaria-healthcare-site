@@ -923,15 +923,15 @@ function Testimonials() {
       quote:
         "Six weeks of recovery in three. They actually measure outcomes , and followed up with real care.",
       img: doc2,
-      location: "Queens, NY",
+      location: "Accra, GH",
     },
     {
-      name: "Shay Shar",
+      name: "Shay Noah",
       role: "Family Dentistry",
       quote:
         "Calm, beautiful, modern. My kids ask to come back. That's a first.",
       img: doc3,
-      location: "Mumbai, IN",
+      location: "Cape Town, SA",
     },
   ];
   const [active, setActive] = useState(0);

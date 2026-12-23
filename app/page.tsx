@@ -152,10 +152,11 @@ function Hero() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1 text-foreground font-bold text-base">
-                  Patient stories <Star className="w-4 h-4 fill-primary text-primary shrink-0"/>
+                  4.8 <Star className="w-4 h-4 fill-primary text-primary shrink-0" />
+                  <span className="text-muted-foreground font-normal text-sm ml-1">/ 1,200+ reviews</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  <Link href="#patient-stories" className="hover:text-primary focus-visible:underline">Read what our patients say</Link>
+                  Trusted by 8,400+ patients across Africa
                 </p>
               </div>
             </motion.div>
@@ -848,7 +849,7 @@ function DoctorsMarquee() {
                 src={d.img}
                 alt=""
                 loading="lazy"
-                className={`absolute inset-0 w-full h-full object-cover ${d.role === "Physiotherapy" ? "object-[center_25%]" : ""}`}
+                className={`absolute inset-0 w-full h-full object-cover ${d.role === "Physiotherapy" ? "object-top" : ""}`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
               <p className="absolute bottom-3 left-3 text-background text-sm font-semibold">

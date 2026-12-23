@@ -129,7 +129,7 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
       {...context,topic:"fees",pending:undefined},["Insurance & fees","Talk to a person","Plan a visit"],[topicAction(context)]);
   }
 
-  if (match(s, /\b(opening hours|working hours|opening times?|clinic hours|business hours|close at|open at|when (do|does) .*open|weekend[s]?|saturday|sunday|open today|open tomorrow|open now|24 hours|what time .*close)\b/)) {
+  if (match(s, /\b(opening hours|working hours|opening times?|clinic hours|business hours|are (you|they) open|is (it|the clinic) open|what time .*open|close at|open at|when (do|does) .*open|weekend[s]?|saturday|sunday|open today|open tomorrow|open now|24 hours|what time .*close)\b/)) {
     const l=locations.find(x=>x.id===context.location);
     return makeReply(`I don't have confirmed opening hours${l ? ` for ${l.name}` : " for each clinic"} in this chat. Hours may vary by clinic and practice. You can explore preferred visit times in the planner, but please confirm your appointment before travelling.`,{...context,topic:"hours",pending:undefined},["Plan a visit","Find a clinic","Talk to a person"],[topicAction(context)]);
   }
@@ -156,6 +156,8 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
     }
     return book(context);
   }
+
+  if (previous.pending === "location" && match(s, /\b(not sure|dont know|unsure|help me choose|which clinic)\b/)) return makeReply("No problem. Cantonments and East Legon are in Accra, and Nhyiaeso is in Kumasi. You can compare the neighbourhoods on our locations page, then tell me which suits you.",context,locationSuggestions,[{label:"Compare clinic locations",href:"/locations"}]);
 
   if (match(s, /\b(not sure|dont know|unsure|help me choose|which doctor|what doctor|which practice|which specialist|where to start)\b/)) {
     return makeReply("No worries. You can browse the six practices by the kind of care they provide. If you're not sure which is right for your situation, a qualified clinician or reception team can help you choose. I can't assess medical symptoms here.", {...context,topic:"practice",pending:undefined},[...practiceSuggestions,"Talk to a person"],[{label:"Explore our practices",href:"/services"}]);

@@ -134,7 +134,7 @@ export function KlariaChat() {
             </div>
             <div ref={list} data-lenis-prevent role="log" aria-label="Conversation with Klaria" aria-live="polite" aria-relevant="additions" className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-surface px-4 py-5 space-y-4">
               {messages.map(message => message.role === "visitor"
-                ? <div key={message.id} className="flex justify-end"><p className="max-w-[87%] bg-primary text-primary-foreground rounded-2xl rounded-br-sm px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p></div>
+                ? <div key={message.id} className="flex justify-end"><p className="max-w-[87%] bg-primary-soft text-foreground border border-primary/15 rounded-2xl rounded-br-sm px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p></div>
                 : <div key={message.id} className="flex items-start gap-2.5">
                     <span className="grid place-items-center w-7 h-7 shrink-0 mt-0.5 rounded-full bg-primary-soft text-primary" aria-hidden><HeartPulse className="w-4 h-4"/></span>
                     <div className="min-w-0 w-full max-w-[calc(100%-2.375rem)]">
@@ -152,12 +152,12 @@ export function KlariaChat() {
             </div>
             <footer className="shrink-0 bg-card border-t border-border px-4 pt-2.5 pb-3 space-y-2">
               <div className="flex justify-between gap-2 items-center">
-                <button type="button" onClick={()=>submit("Talk to a person")} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60"><Headset className="w-4 h-4"/>Talk to a person</button>
+                <button type="button" onClick={()=>submit("Talk to a person")} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline disabled:opacity-60"><Headset className="w-4 h-4 text-primary"/>Talk to a person</button>
                 <span className="text-[10px] text-muted-foreground">Not for emergencies</span>
               </div>
               <form onSubmit={e=>{e.preventDefault();submit(draft);}} className="rounded-2xl border border-border focus-within:border-primary/60 flex items-center gap-2 pl-3 pr-1.5 py-1.5 bg-background">
                 <input ref={input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={MAX_LENGTH} placeholder="Type your question…" aria-label="Your message" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm py-2 outline-none placeholder:text-muted-foreground" />
-                <button type="submit" disabled={!draft.trim()||responding} aria-label="Send message" className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-secondary disabled:text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"><ArrowUp className="w-5 h-5"/></button>
+                <button type="submit" disabled={!draft.trim()||responding} aria-label="Send message" className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-foreground text-background hover:bg-foreground/90 disabled:bg-secondary disabled:text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"><ArrowUp className="w-5 h-5"/></button>
               </form>
               <p className="text-[10px] text-center text-muted-foreground leading-tight">Automated replies · Messages stay on your device</p>
             </footer>

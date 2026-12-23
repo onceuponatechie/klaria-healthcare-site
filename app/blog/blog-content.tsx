@@ -2,28 +2,20 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, Search, X } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
-import b1 from "@/assets/blog-1.jpg";
-import b2 from "@/assets/blog-2.jpg";
-import b3 from "@/assets/blog-3.jpg";
-import clinic from "@/assets/clinic-interior.jpg";
+import { POSTS } from "./[slug]/posts-data";
 
-const posts = [
-  { slug: "modern-clinics", img: clinic, cat: "Inside Klaria", date: "May 2, 2026", read: "5 min", title: "Why we built a clinic that feels like a hotel lobby", excerpt: "Calm spaces aren't a luxury — they're medicine. The science behind designing healthcare for the nervous system.", featured: true },
-  { slug: "nutrition-101", img: b1, cat: "Nutrition", date: "Apr 24, 2026", read: "6 min", title: "The 12 vegetables your gut wishes you ate this week", excerpt: "A simple framework for eating diversely without overhauling your fridge or your weekends." },
-  { slug: "morning-routine", img: b2, cat: "Mental wellness", date: "Apr 18, 2026", read: "4 min", title: "A 10-minute morning routine that actually changes things", excerpt: "Forget the 5 AM hustle. The smallest, kindest morning ritual is the one you'll actually keep." },
-  { slug: "ai-and-care", img: b3, cat: "Innovation", date: "Apr 09, 2026", read: "7 min", title: "How AI is quietly making your doctor a better listener", excerpt: "When charting becomes invisible, eye contact returns — and the consultation becomes a conversation again." },
-  { slug: "kids-checkups", img: clinic, cat: "Pediatrics", date: "Mar 28, 2026", read: "5 min", title: "How to make a clinic visit something kids look forward to", excerpt: "Five tiny rituals our pediatrics team uses to turn anxious first visits into excited returning ones." },
-  { slug: "eye-strain", img: b3, cat: "Optometry", date: "Mar 14, 2026", read: "3 min", title: "The 20-20-20 rule, and four others your eyes will thank you for", excerpt: "Working on screens isn't the problem. Forgetting to blink and look away is. Here's the fix." },
-];
-
-const cats = ["All", "Inside Klaria", "Nutrition", "Mental wellness", "Innovation", "Pediatrics", "Optometry"];
+const posts = Object.entries(POSTS).map(([slug,p])=>({slug,...p,featured:slug==="modern-clinics"}));
+const cats = ["All", ...Array.from(new Set(posts.map(p=>p.cat)))];
 
 export default function BlogContent() {
   const [cat, setCat] = useState("All");
+  const [query, setQuery] = useState("");
   const featured = posts.find((p) => p.featured)!;
-  const rest = posts.filter((p) => p !== featured && (cat === "All" || p.cat === cat));
+  const search = query.trim().toLowerCase();
+  const showFeatured = cat === "All" && !search;
+  const rest = posts.filter(p => (!showFeatured || p !== featured) && (cat === "All" || p.cat === cat) && (!search || [p.title, p.cat, p.excerpt].join(" ").toLowerCase().includes(search)));
 
   return (
     <PageShell>
@@ -34,12 +26,12 @@ export default function BlogContent() {
             Notes on living, healing, and modern care.
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl">
-            Quiet, useful writing from our specialists. No hype, no listicles — just things worth knowing.
+            Quiet, useful reading about care, wellbeing and preparing for your next visit.
           </p>
         </Reveal>
       </section>
 
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-14">
+      {showFeatured && <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-14">
         <Reveal>
           <Link href={`/blog/${featured.slug}`}>
             <motion.article
@@ -66,15 +58,21 @@ export default function BlogContent() {
             </motion.article>
           </Link>
         </Reveal>
-      </section>
+      </section>}
 
       <section className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="flex gap-2 flex-wrap mb-8">
+        <div className="flex flex-col gap-5 mb-8">
+        <div className="relative max-w-md">
+          <Search className="absolute top-1/2 left-4 -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden />
+          <input type="search" aria-label="Search journal" placeholder="Search the journal" value={query} onChange={e => setQuery(e.target.value)} className="w-full rounded-full bg-card border border-border pl-12 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+          {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground hover:text-primary"><X className="w-4 h-4"/></button>}
+        </div>
+        <div className="flex gap-2 flex-wrap">
           {cats.map((c) => (
             <motion.button
               key={c}
               whileTap={{ scale: 0.96 }}
-              onClick={() => setCat(c)}
+              onClick={() => setCat(c)} aria-pressed={cat===c}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 cat === c ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-primary-soft hover:text-primary"
               }`}
@@ -84,6 +82,8 @@ export default function BlogContent() {
           ))}
         </div>
 
+        </div>
+        {!rest.length && <div className="rounded-3xl border border-border bg-card p-8 text-center"><h2 className="text-xl font-bold">No matching articles</h2><p className="mt-2 text-muted-foreground">Try a different word or browse all topics.</p><button onClick={() => {setQuery("");setCat("All");}} className="mt-4 text-primary font-semibold">Show all articles</button></div>}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {rest.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.05}>
@@ -107,33 +107,11 @@ export default function BlogContent() {
         </div>
       </section>
 
-      <Newsletter />
+      <JournalCTA />
     </PageShell>
   );
 }
 
-function Newsletter() {
-  const [v, setV] = useState("");
-  const [done, setDone] = useState(false);
-  return (
-    <section className="px-5 sm:px-8 mt-24">
-      <div className="max-w-5xl mx-auto rounded-[2rem] bg-primary-soft border border-primary/20 p-10 sm:p-14 text-center">
-        <SectionEyebrow>Newsletter</SectionEyebrow>
-        <h2 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground text-balance">
-          A short, useful note. Every other Sunday.
-        </h2>
-        <p className="mt-4 text-muted-foreground max-w-xl mx-auto">No spam. No noise. Just one piece of writing worth your morning coffee.</p>
-        <form
-          onSubmit={(e) => { e.preventDefault(); if (v) { setDone(true); setV(""); } }}
-          className="mt-7 mx-auto max-w-md flex items-center gap-2 p-1.5 rounded-2xl bg-background border border-border shadow-soft"
-        >
-          <input value={v} onChange={(e) => setV(e.target.value)} type="email" required placeholder="you@email.com" className="flex-1 bg-transparent px-3 py-2 focus:outline-none text-foreground" />
-          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="rounded-xl bg-primary text-primary-foreground px-4 py-2 font-semibold">
-            Subscribe
-          </motion.button>
-        </form>
-        {done && <p className="mt-3 text-sm text-primary">You&apos;re in. See you Sunday.</p>}
-      </div>
-    </section>
-  );
+function JournalCTA() {
+ return <section className="px-5 sm:px-8 mt-24"><div className="max-w-5xl mx-auto rounded-[2rem] bg-primary-soft border border-primary/20 p-10 sm:p-14 text-center"><h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-balance">Something worth reading before your next visit.</h2><p className="mt-4 text-muted-foreground max-w-xl mx-auto">The Klaria Journal is general information, not personal medical advice.</p><Link href="/services" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-5 py-3 font-semibold">Explore care at Klaria <ArrowRight className="w-4 h-4"/></Link></div></section>;
 }

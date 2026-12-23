@@ -170,3 +170,9 @@
   from { transform: translateX(-50%); }
   to { transform: translateX(0); }
 }
+/* Keep motion part of the visual language, but respect readers who reduce it. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }

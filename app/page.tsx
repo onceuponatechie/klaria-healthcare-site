@@ -5,30 +5,26 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
   ShieldCheck,
+  Shield,
+  BadgeCheck,
+  Star,
+  Quote,
   Clock,
   Sparkles,
   Stethoscope,
   ArrowRight,
   ArrowUpRight,
-  Star,
-  BadgeCheck,
   HeartPulse,
   Microscope,
   MessagesSquare,
   CalendarCheck,
   ChevronDown,
-  Quote,
   TrendingUp,
   Heart,
   Users,
-  Shield,
-  ArrowLeft,
 } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import heroConsult from "@/assets/hero-consult.webp";
-import sDent from "@/assets/service-dentistry.jpg";
-import sOpt from "@/assets/service-optometry.jpg";
-import sPhy from "@/assets/service-physio.webp";
 import doc1 from "@/assets/client-1.webp";
 import doc2 from "@/assets/client-2.webp";
 import doc3 from "@/assets/client-3.webp";
@@ -38,12 +34,14 @@ import act2 from "@/assets/doc-action-2.jpg";
 import act3 from "@/assets/doc-action-3.jpg";
 import act4 from "@/assets/doc-action-4.jpg";
 import act5 from "@/assets/doc-action-5.jpg";
+import { patientFaqs } from "@/lib/clinic";
+import { QuickVisitPlanner } from "@/components/site/AppointmentPlanner";
+import sDent from "@/assets/service-dentistry.jpg";
+import sOpt from "@/assets/service-optometry.jpg";
+import sPhy from "@/assets/service-physio.webp";
 import whyCalm from "@/assets/why-calm.jpg";
 import whyDoctor from "@/assets/why-doctor.webp";
-import blog1 from "@/assets/blog-1.jpg";
-import blog2 from "@/assets/blog-2.jpg";
-import blog3 from "@/assets/blog-3.jpg";
-import blogHero from "@/assets/blog-hero.jpg";
+import { POSTS } from "@/app/blog/[slug]/posts-data";
 
 export default function Home() {
   return (
@@ -71,10 +69,10 @@ function Hero() {
       <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-12 pb-24 sm:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <div className="lg:col-span-6 space-y-7 lg:pt-6">
           <Reveal>
-            <SectionEyebrow>Now welcoming new patients</SectionEyebrow>
+            <SectionEyebrow>Three clinics across Ghana</SectionEyebrow>
           </Reveal>
 
-          <h1 className="text-balance text-[2.6rem] sm:text-6xl lg:text-7xl font-extrabold tracking-tighter text-foreground leading-[0.95]">
+          <h1 aria-label="Better care, reimagined for you." className="text-balance text-[2.6rem] sm:text-6xl lg:text-7xl font-extrabold tracking-tighter text-foreground leading-[0.95]">
             {words.map((w, i) => (
               <motion.span
                 key={i}
@@ -120,18 +118,16 @@ function Hero() {
 
           <Reveal delay={0.7}>
             <p className="text-lg text-muted-foreground max-w-xl leading-relaxed">
-              A multi-specialty clinic where world-class doctors, calm spaces,
-              and seamless technology come together , so you actually look
-              forward to your appointment.
+              Six outpatient practices across Accra and Kumasi, with thoughtful clinical care, calm spaces and a simpler way to plan your visit.
             </p>
           </Reveal>
 
           <Reveal delay={0.8} className="flex flex-wrap items-center gap-3">
             <MagneticButton to="/contact" primary>
-              Book Your Visit
+              Plan your visit
             </MagneticButton>
-            <MagneticButton to="https://api.whatsapp.com/send?phone=2348035550123&text=Hi%20Klaria%2C%20I%27d%20like%20to%20talk%20to%20a%20doctor.">
-              <MessagesSquare className="w-5 h-5 text-primary" /> Talk to a Doctor
+            <MagneticButton to="/locations">
+              <MessagesSquare className="w-5 h-5 text-primary" /> Find a clinic
             </MagneticButton>
           </Reveal>
 
@@ -156,13 +152,10 @@ function Hero() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1 text-foreground font-bold text-base">
-                  4.8 <Star className="w-4 h-4 fill-primary text-primary" />
-                  <span className="text-muted-foreground font-normal text-sm ml-1">
-                    / 1,200+ reviews
-                  </span>
+                  Patient stories <Star className="w-4 h-4 fill-primary text-primary shrink-0"/>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Trusted by 8,400+ patients across Africa
+                  <Link href="#patient-stories" className="hover:text-primary focus-visible:underline">Read what our patients say</Link>
                 </p>
               </div>
             </motion.div>
@@ -180,7 +173,9 @@ function Hero() {
             >
               <Image
                 src={heroConsult}
-                alt="Doctor with patient at Klaria Health"
+                alt="Doctor and patient at Klaria Health"
+                priority
+                sizes="(max-width: 1023px) 100vw, 50vw"
                 className="absolute inset-0 w-full h-full object-cover"
               />
             </motion.div>
@@ -198,10 +193,10 @@ function Hero() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-semibold text-foreground leading-tight">
-                  Verified Specialists
+                  Connected care
                 </p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground">
-                  Board-certified · Insured
+                  Six clinical practices
                 </p>
               </div>
             </motion.div>
@@ -216,16 +211,16 @@ function Hero() {
             >
               <div className="flex items-center gap-2">
                 <span className="relative flex w-2.5 h-2.5">
-                  <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" />
-                  <span className="relative inline-flex rounded-full w-2.5 h-2.5 bg-emerald-500" />
+                  <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
+                  <span className="relative inline-flex rounded-full w-2.5 h-2.5 bg-primary" />
                 </span>
                 <p className="text-[11px] sm:text-xs font-semibold text-foreground whitespace-nowrap">
-                  Open · 8AM - 7PM
+                  Accra · Kumasi
                 </p>
               </div>
             </motion.div>
 
-            {/* Next available booking card , bottom on mobile too, but pushed below image, not overlapping verified */}
+            {/* Plan a visit booking card , bottom on mobile too, but pushed below image, not overlapping verified */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -236,11 +231,11 @@ function Hero() {
               <div className="flex items-center gap-2 mb-2 sm:mb-3">
                 <CalendarCheck className="w-4 h-4 text-primary" />
                 <p className="text-[11px] sm:text-xs font-semibold text-foreground">
-                  Next available
+                  Plan a visit
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
-                {["09:00", "10:30", "14:00"].map((t, i) => (
+                {["09:00", "10:30", "14:30"].map((t, i) => (
                   <motion.div
                     key={t}
                     initial={{ opacity: 0, y: 6 }}
@@ -248,12 +243,12 @@ function Hero() {
                     transition={{ delay: 1.1 + i * 0.1 }}
                     className={`text-center text-[10px] sm:text-[11px] font-bold py-1.5 rounded-md ${i === 1 ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-foreground"}`}
                   >
-                    {t}
+                    <Link href={`/contact?time=${encodeURIComponent(t)}`} className="block">{t}</Link>
                   </motion.div>
                 ))}
               </div>
               <p className="text-[10px] text-muted-foreground mt-2">
-                Today · Dr. Adeyemi
+                Choose a preferred time
               </p>
             </motion.div>
           </div>
@@ -360,14 +355,12 @@ function Underlined({ children }: { children: React.ReactNode }) {
 /* ---------- TRUST MARQUEE (upgraded) ---------- */
 function TrustMarquee() {
   const items = [
-    { name: "MediCare+", icon: Shield },
-    { name: "Cigna", icon: BadgeCheck },
-    { name: "Aetna", icon: Heart },
-    { name: "BlueShield", icon: Shield },
-    { name: "United Health", icon: BadgeCheck },
-    { name: "AMA Certified", icon: ShieldCheck },
-    { name: "WHO Partner", icon: Sparkles },
-    { name: "JCI Accredited", icon: Star },
+    { name: "NHIS", icon: Shield },
+    { name: "Private cover", icon: BadgeCheck },
+    { name: "Corporate care", icon: Users },
+    { name: "Direct payment", icon: Heart },
+    { name: "Accra", icon: ShieldCheck },
+    { name: "Kumasi", icon: Sparkles },
   ];
   const row = [...items, ...items];
   return (
@@ -375,7 +368,7 @@ function TrustMarquee() {
       <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-4 flex items-center gap-3">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-border" />
         <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-muted-foreground font-semibold">
-          Accredited & trusted by the world&apos;s leading networks
+          More ways to access your care
         </p>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-border" />
       </Reveal>
@@ -407,8 +400,7 @@ function ShowDontTell() {
           Care that <Underlined>respects</Underlined> your time.
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl">
-          We rebuilt the clinic from the ground up; every wait, every form,
-          every conversation was designed with you in mind.
+          From the first enquiry to the next follow-up, our approach is built around the things that make care easier to access and understand.
         </p>
       </Reveal>
 
@@ -419,8 +411,8 @@ function ShowDontTell() {
         {[
           {
             icon: Clock,
-            t: "Zero wait times",
-            b: "Book a slot, walk in, get seen.",
+            t: "Respect for your time",
+            b: "Plan a visit around your day.",
           },
           {
             icon: Stethoscope,
@@ -430,7 +422,7 @@ function ShowDontTell() {
           {
             icon: Sparkles,
             t: "Modern technology",
-            b: "Gentler tools. Better outcomes.",
+            b: "Digital tools that support your care.",
           },
         ].map((it, i) => (
           <Reveal key={it.t} delay={i * 0.08}>
@@ -488,10 +480,10 @@ function ShowDontTellCards() {
               </span>
             </div>
             <p className="text-xl sm:text-2xl font-bold tracking-tight leading-tight">
-              Rooms designed to lower your pulse.
+              A calmer space to receive care.
             </p>
             <p className="text-sm text-background/80">
-              Soft lighting, real plants, no fluorescent buzz.
+              Thoughtful surroundings and a more welcoming experience.
             </p>
           </div>
         </motion.div>
@@ -521,31 +513,31 @@ function ShowDontTellCards() {
             Expert Care
           </h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-[14rem]">
-            Board-certified specialists collaborating on your care plan.
+            Six practices with a shared commitment to thoughtful care.
           </p>
 
           <div className="relative mt-4 -mx-6 -mb-6 flex-1 rounded-b-[1.75rem] overflow-hidden bg-primary-soft">
             <Image
               src={whyDoctor}
-              alt="Klaria specialist"
+              alt="Healthcare professional"
               loading="lazy"
               className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[110%] object-cover object-top"
             />
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-foreground">
               <div>
                 <p className="text-2xl font-extrabold tracking-tight">
-                  12<span className="text-primary">+</span>
+                  6
                 </p>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-                  Specialists
+                  Practices
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-2xl font-extrabold tracking-tight">
-                  50<span className="text-primary">+</span>
+                  3
                 </p>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-                  Yrs combined
+                  Clinics
                 </p>
               </div>
             </div>
@@ -558,42 +550,12 @@ function ShowDontTellCards() {
 
 /* ---------- Cycling stat card (auto-rotates 6 stats) ---------- */
 const CYCLE_STATS = [
-  {
-    value: 94,
-    suffix: "%",
-    title: "Patients leave smiling",
-    body: "Measured monthly. We share the number internally, and we obsess over moving it up.",
-  },
-  {
-    value: 8400,
-    suffix: "+",
-    title: "Patients cared for",
-    body: "Across Africa and beyond since we opened our doors.",
-  },
-  {
-    value: 12,
-    suffix: "+",
-    title: "Board-certified specialists",
-    body: "One collaborative team; never siloed, never rushed, never on autopilot.",
-  },
-  {
-    value: 4.8,
-    suffix: "/5",
-    title: "Average review score",
-    body: "From 1,200+ verified reviews on Google, Healthgrades, and Zocdoc.",
-  },
-  {
-    value: 3,
-    suffix: " min",
-    title: "Average wait time",
-    body: "Book a slot, walk in, get seen. We respect your time as much as ours.",
-  },
-  {
-    value: 98,
-    suffix: "%",
-    title: "Would recommend us",
-    body: "To a friend, a parent, a child. The truest measure of care done right.",
-  },
+  {value:3,suffix:"",title:"Clinics in Ghana",body:"Two clinics in Accra and one in Kumasi."},
+  {value:6,suffix:"",title:"Outpatient practices",body:"From Family Medicine to Cardiology, Dentistry and more."},
+  {value:2,suffix:"",title:"Cities, one network",body:"Find care in Accra or Kumasi."},
+  {value:2016,suffix:"",title:"Where our story began",body:"Founded in Accra, Ghana."},
+  {value:2022,suffix:"",title:"Care made more accessible",body:"Introduced digital booking and our patient platform."},
+  {value:2024,suffix:"",title:"Growing with our communities",body:"The first Klaria clinic outside Accra opened in Kumasi."},
 ];
 
 function CyclingStatCard() {
@@ -632,7 +594,7 @@ function CyclingStatCard() {
             <TrendingUp className="w-5 h-5" />
           </div>
           <span className="rounded-full bg-background/15 backdrop-blur-md px-3 py-1.5 text-xs font-semibold">
-            This Year
+            Our network
           </span>
         </div>
 
@@ -659,7 +621,7 @@ function CyclingStatCard() {
           <div className="flex items-center justify-between pt-2">
             <button
               onClick={prev}
-              aria-label="Previous stat"
+              aria-label="Previous network fact"
               className="grid place-items-center w-9 h-9 rounded-full bg-background/15 backdrop-blur-md hover:bg-background/25 transition"
             >
               <ChevronDown className="w-4 h-4 rotate-90" />
@@ -674,7 +636,7 @@ function CyclingStatCard() {
             </div>
             <button
               onClick={next}
-              aria-label="Next stat"
+              aria-label="Next network fact"
               className="grid place-items-center w-9 h-9 rounded-full bg-background/15 backdrop-blur-md hover:bg-background/25 transition"
             >
               <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -702,7 +664,7 @@ function AnimatedStat({ value, suffix }: { value: number; suffix: string }) {
     return () => cancelAnimationFrame(raf);
   }, [value]);
   const display =
-    value % 1 !== 0 ? n.toFixed(1) : Math.round(n).toLocaleString();
+    value % 1 !== 0 ? n.toFixed(1) : Math.round(n).toString();
   return (
     <p className="font-display text-5xl sm:text-6xl font-extrabold tracking-tighter leading-none">
       {display}
@@ -715,24 +677,27 @@ function AnimatedStat({ value, suffix }: { value: number; suffix: string }) {
 function ServicesHighlight() {
   const items = [
     {
+      id:"dent",
       img: sDent,
       eyebrow: "Dentistry",
-      title: "Bright smiles, painless visits.",
-      body: "Cosmetic, restorative, and preventive dentistry by specialists who actually explain things.",
+      title: "A gentler approach to dentistry.",
+      body: "Preventive and restorative care, with time to understand your options.",
       icon: HeartPulse,
     },
     {
+      id:"opt",
       img: sOpt,
       eyebrow: "Optometry",
-      title: "Sharper vision, in one sitting.",
-      body: "Comprehensive eye exams, contact lens fitting, and same-day designer frames.",
+      title: "See your world more clearly.",
+      body: "Vision assessment, eye health checks and guidance on corrective care.",
       icon: Microscope,
     },
     {
+      id:"phy",
       img: sPhy,
       eyebrow: "Physiotherapy",
       title: "Move better. Live better.",
-      body: "Personalized rehab and sports physio with measurable recovery milestones.",
+      body: "Individual rehabilitation plans, movement support and agreed recovery goals.",
       icon: ShieldCheck,
     },
   ];
@@ -742,7 +707,7 @@ function ServicesHighlight() {
         <Reveal className="max-w-2xl space-y-4">
           <SectionEyebrow>Specialties</SectionEyebrow>
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground text-balance">
-            One space. Six Practices.
+            Six practices. One connected network.
           </h2>
         </Reveal>
         {items.map((it, i) => (
@@ -782,7 +747,7 @@ function ServicesHighlight() {
                 {it.body}
               </p>
               <Link
-                href="/services"
+                href={`/services?practice=${it.id}`}
                 className="group inline-flex items-center gap-2 text-primary font-semibold"
               >
                 Learn more <ArrowRight className="w-4 h-4 magnetic-arrow" />
@@ -790,6 +755,8 @@ function ServicesHighlight() {
             </Reveal>
           </div>
         ))}
+
+
       </div>
     </section>
   );
@@ -807,7 +774,7 @@ function DoctorsMarquee() {
     { img: act2, name: "Dr. Jordan Pierce", role: "Dentistry", years: 9 },
     { img: act3, name: "Dr. Lin Hayashi", role: "Optometry", years: 7 },
     { img: act4, name: "Dr. Marcus Bell", role: "Physiotherapy", years: 11 },
-    { img: act5, name: "Dr. Priya Shah", role: "Pediatrics", years: 8 },
+    { img: act5, name: "Dr. Priya Shah", role: "Paediatrics", years: 8 },
   ];
   const row = [...team, ...team];
 
@@ -823,8 +790,7 @@ function DoctorsMarquee() {
         </Reveal>
         <Reveal delay={0.1} className="lg:col-span-5">
           <p className="text-muted-foreground text-lg">
-            Meet the team in the middle of doing what they love most,
-            taking care of people. Each specialist, a master at their craft.
+            Care is a team effort. Get to know the people and practices behind it.
           </p>
         </Reveal>
       </div>
@@ -841,14 +807,14 @@ function DoctorsMarquee() {
             >
               <motion.img
                 src={d.img.src}
-                alt={d.name}
+                alt={`${d.role} specialist`}
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/15 to-transparent" />
-              <div className="absolute top-4 right-4 grid place-items-center w-9 h-9 rounded-full bg-background/95 text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+              <Link href="/about" aria-label="Explore the Klaria care team" className="absolute top-4 right-4 grid place-items-center w-9 h-9 rounded-full bg-background/95 text-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
                 <ArrowUpRight className="w-4 h-4" />
-              </div>
+              </Link>
               <div className="absolute bottom-5 left-5 right-5 text-background">
                 <p className="text-xs font-semibold tracking-widest uppercase text-background/80">
                   {d.role}
@@ -858,10 +824,10 @@ function DoctorsMarquee() {
                 </p>
                 <div className="mt-3 flex items-center gap-3 text-xs text-background/85">
                   <span className="inline-flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-primary text-primary" /> 4.8
+                    <Stethoscope className="w-3 h-3 text-primary" /> Specialist care
                   </span>
                   <span className="w-1 h-1 rounded-full bg-background/40" />
-                  <span>{d.years} yrs experience</span>
+                  <span>Outpatient practice</span>
                 </div>
               </div>
             </motion.article>
@@ -882,7 +848,7 @@ function DoctorsMarquee() {
                 src={d.img}
                 alt=""
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                className={`absolute inset-0 w-full h-full object-cover ${d.role === "Physiotherapy" ? "object-[center_25%]" : ""}`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent" />
               <p className="absolute bottom-3 left-3 text-background text-sm font-semibold">
@@ -915,13 +881,13 @@ function Testimonials() {
       quote:
         "I forgot what going to a clinic without anxiety felt like. Klaria changed that on the very first visit.",
       img: doc1,
-      location: "Ikoyi, LG",
+      location: "Accra, GH",
     },
     {
       name: "Marcus Tan",
       role: "Physiotherapy · 6 weeks",
       quote:
-        "Six weeks of recovery in three. They actually measure outcomes , and followed up with real care.",
+        "They took the time to explain my recovery plan, checked in with me and made each follow-up feel reassuring.",
       img: doc2,
       location: "Accra, GH",
     },
@@ -931,7 +897,7 @@ function Testimonials() {
       quote:
         "Calm, beautiful, modern. My kids ask to come back. That's a first.",
       img: doc3,
-      location: "Cape Town, SA",
+      location: "Kumasi, GH",
     },
   ];
   const [active, setActive] = useState(0);
@@ -944,7 +910,7 @@ function Testimonials() {
   const r = reviews[active];
 
   return (
-    <section className="py-20 sm:py-28 bg-gradient-to-b from-background via-primary-soft/30 to-background">
+    <section id="patient-stories" className="scroll-mt-24 py-20 sm:py-28 bg-gradient-to-b from-background via-primary-soft/30 to-background">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <Reveal className="lg:col-span-5 space-y-5">
           <SectionEyebrow>Patient stories</SectionEyebrow>
@@ -957,9 +923,9 @@ function Testimonials() {
                 <Star key={i} className="w-5 h-5 fill-primary text-primary" />
               ))}
             </div>
-            <p className="text-foreground font-bold">4.9</p>
+
             <p className="text-muted-foreground text-sm">
-              based on 1,200+ verified reviews
+              Words from the people we care for
             </p>
           </div>
 
@@ -968,6 +934,7 @@ function Testimonials() {
             {reviews.map((rev, i) => (
               <motion.button
                 key={i}
+                aria-label={`Read ${rev.name}’s story`} aria-pressed={active === i}
                 onClick={() => setActive(i)}
                 whileHover={{ y: -3 }}
                 className={`relative rounded-full overflow-hidden ring-2 transition-all ${active === i ? "ring-primary w-14 h-14" : "ring-transparent w-12 h-12 opacity-60 hover:opacity-100"}`}
@@ -983,6 +950,7 @@ function Testimonials() {
             ))}
             <div className="ml-3 flex gap-2">
               <button
+                aria-label="Previous patient story"
                 onClick={() =>
                   setActive((active - 1 + reviews.length) % reviews.length)
                 }
@@ -991,6 +959,7 @@ function Testimonials() {
                 <ChevronDown className="w-4 h-4 rotate-90" />
               </button>
               <button
+                aria-label="Next patient story"
                 onClick={() => setActive((active + 1) % reviews.length)}
                 className="grid place-items-center w-10 h-10 rounded-full bg-card shadow-soft text-foreground hover:bg-foreground hover:text-background transition"
               >
@@ -1053,8 +1022,8 @@ function Testimonials() {
               <Heart className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Would recommend</p>
-              <p className="font-bold text-foreground">96% of patients</p>
+              <p className="text-xs text-muted-foreground">The Klaria experience</p>
+              <p className="font-bold text-foreground">Care with a human touch</p>
             </div>
           </motion.div>
         </div>
@@ -1065,42 +1034,8 @@ function Testimonials() {
 
 /* ---------- BLOG GRID , 1 large + 3 small ---------- */
 function BlogGrid() {
-  const featured = {
-    slug: "modern-clinics",
-    img: blogHero,
-    cat: "Inside Klaria",
-    date: "May 2, 2026",
-    read: "5 min",
-    title: "Why we built a clinic that feels like a hotel lobby.",
-    excerpt:
-      "Calm spaces aren't a luxury , they're medicine. The science behind designing healthcare for the nervous system.",
-  };
-  const small = [
-    {
-      slug: "morning-routine",
-      img: blog1,
-      cat: "Wellness",
-      date: "Apr 18, 2026",
-      read: "4 min",
-      title: "The 5-minute morning routine our doctors actually do.",
-    },
-    {
-      slug: "painless-dentistry",
-      img: blog2,
-      cat: "Dentistry",
-      date: "Apr 9, 2026",
-      read: "6 min",
-      title: "What painless dentistry really means in 2026.",
-    },
-    {
-      slug: "screen-fatigue",
-      img: blog3,
-      cat: "Vision",
-      date: "Apr 2, 2026",
-      read: "5 min",
-      title: "Screen fatigue is real , here's what helps.",
-    },
-  ];
+  const featured = {slug:"modern-clinics", ...POSTS["modern-clinics"]};
+  const small = ["morning-routine", "eye-strain", "blood-pressure-visit"].map(slug=>({slug,...POSTS[slug]}));
 
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
@@ -1121,7 +1056,7 @@ function BlogGrid() {
 
       {/* Featured wide card */}
       <Reveal y={40}>
-        <Link href="/blog">
+        <Link href={`/blog/${featured.slug}`}>
           <motion.article
             whileHover={{ y: -6 }}
             transition={{ type: "spring", stiffness: 200 }}
@@ -1167,7 +1102,7 @@ function BlogGrid() {
       <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {small.map((p, i) => (
           <Reveal key={p.slug} delay={i * 0.08} y={30}>
-            <Link href="/blog">
+            <Link href={`/blog/${p.slug}`}>
               <motion.article
                 whileHover={{ y: -6 }}
                 transition={{ type: "spring", stiffness: 250 }}
@@ -1209,28 +1144,7 @@ function BlogGrid() {
 
 /* ---------- FAQ ---------- */
 function FAQ() {
-  const faqs = [
-    {
-      q: "What should I expect on my first visit?",
-      a: "A 10-minute warm welcome with our care concierge, a full intake with your specialist, and clear next steps before you leave. Most first visits last 45–60 minutes.",
-    },
-    {
-      q: "Do you accept my insurance?",
-      a: "We work with most major insurance providers including Aetna, Cigna, BlueShield, and United Health. We'll verify your coverage before any visit, free of charge.",
-    },
-    {
-      q: "What is your cancellation policy?",
-      a: "Free cancellation up to 24 hours before your appointment. Last-minute cancellations are fine for emergencies , just let us know.",
-    },
-    {
-      q: "Can I book for my child?",
-      a: "Absolutely. Our pediatrics team specializes in newborns through teens, and our space is designed to make kids feel at ease.",
-    },
-    {
-      q: "Do you offer telehealth consultations?",
-      a: "Yes. Most follow-ups and many initial consultations can be done over secure video. Same booking flow, just choose 'Virtual'.",
-    },
-  ];
+  const faqs = patientFaqs;
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -1242,8 +1156,7 @@ function FAQ() {
             Questions, gently answered.
           </h2>
           <p className="text-muted-foreground text-lg">
-            Can&apos;t find what you&apos;re looking for? Our care team is one
-            tap away on WhatsApp.
+            Can&apos;t find what you&apos;re looking for? Explore our clinic locations or plan a visit.
           </p>
         </Reveal>
         <div className="lg:col-span-7 space-y-3">
@@ -1256,7 +1169,7 @@ function FAQ() {
                   className={`rounded-2xl transition-colors ${isOpen ? "bg-card shadow-soft" : "bg-card/60 hover:bg-card"}`}
                 >
                   <button
-                    onClick={() => setOpen(isOpen ? null : i)}
+                    onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}
                     className="w-full flex items-center justify-between gap-4 p-6 text-left"
                   >
                     <span className="text-lg font-semibold text-foreground">
@@ -1299,40 +1212,6 @@ function FAQ() {
 
 /* ---------- FINAL CTA ---------- */
 function FinalCTA() {
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"picking" | "email" | "confirmed">("picking");
-
-  const dates = ["Mon, Jun 8", "Tue, Jun 9", "Wed, Jun 10", "Thu, Jun 11"];
-  const times = ["09:00", "10:30", "13:00", "14:30", "16:00", "17:30"];
-
-  const canMoveToEmail = selectedDate && selectedTime;
-  const canConfirm = email.trim().length > 3 && email.includes("@");
-
-  const handleMoveToEmail = () => {
-    if (!canMoveToEmail) return;
-    setStep("email");
-  };
-
-  const handleConfirm = () => {
-    if (!canConfirm) return;
-    setStep("confirmed");
-  };
-
-  const handleReset = () => {
-    setSelectedDate(null);
-    setSelectedTime(null);
-    setEmail("");
-    setStep("picking");
-  };
-
-  const pickingButtonLabel = canMoveToEmail
-    ? "Confirm appointment"
-    : selectedDate
-      ? "Pick a time"
-      : "Pick a date";
-
   return (
     <section className="px-5 sm:px-8 py-16">
       <div className="relative overflow-hidden max-w-6xl mx-auto rounded-[2rem] bg-gradient-to-br from-primary to-[oklch(0.55_0.18_240)] text-primary-foreground p-8 sm:p-14">
@@ -1341,187 +1220,15 @@ function FinalCTA() {
         <div className="relative grid lg:grid-cols-12 gap-10 items-center">
           <Reveal className="lg:col-span-6 space-y-5">
             <SectionEyebrow>Take the first step</SectionEyebrow>
-            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-balance">
-              Your healthier next chapter starts with a conversation.
-            </h2>
-            <p className="text-primary-foreground/85 text-lg max-w-md">
-              Pick a time that suits you. We&apos;ll handle the rest; paperwork,
-              reminders, follow-ups.
-            </p>
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-balance">Your healthier next chapter starts with a conversation.</h2>
+            <p className="text-primary-foreground/85 text-lg max-w-md">Choose your clinic, find the practice you need and pick a date and time that works for you.</p>
             <ul className="grid gap-2 text-sm text-primary-foreground/90">
-              <li className="flex gap-2 items-center">
-                <BadgeCheck className="w-4 h-4" /> Same-day confirmation
-              </li>
-              <li className="flex gap-2 items-center">
-                <BadgeCheck className="w-4 h-4" /> 24h free cancellation
-              </li>
-              <li className="flex gap-2 items-center">
-                <BadgeCheck className="w-4 h-4" /> Most insurance accepted
-              </li>
+              <li className="flex gap-2 items-center"><BadgeCheck className="w-4 h-4" /> Three clinics across Ghana</li>
+              <li className="flex gap-2 items-center"><BadgeCheck className="w-4 h-4" /> Six connected practices</li>
+              <li className="flex gap-2 items-center"><BadgeCheck className="w-4 h-4" /> NHIS, private and corporate cover</li>
             </ul>
           </Reveal>
-          <Reveal delay={0.1} className="lg:col-span-6">
-            <div className="rounded-2xl bg-background/95 text-foreground p-6 shadow-float">
-              <AnimatePresence mode="wait">
-                {step === "picking" && (
-                  <motion.div
-                    key="picking"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <p className="font-display font-semibold text-foreground/80 mb-3">
-                      Schedule online
-                    </p>
-                    <div className="grid sm:grid-cols-2 gap-3 mb-4">
-                      {dates.map((d) => {
-                        const isSelected = selectedDate === d;
-                        return (
-                          <motion.button
-                            key={d}
-                            onClick={() => setSelectedDate(d)}
-                            whileHover={{ y: -2 }}
-                            whileTap={{ scale: 0.98 }}
-                            className={`rounded-xl border px-4 py-3 text-sm font-semibold text-left transition-colors ${
-                              isSelected
-                                ? "border-primary text-primary bg-primary-soft"
-                                : "border-border text-foreground hover:border-primary/40"
-                            }`}
-                          >
-                            {d}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-5">
-                      {times.map((t) => {
-                        const isSelected = selectedTime === t;
-                        return (
-                          <motion.button
-                            key={t}
-                            onClick={() => setSelectedTime(t)}
-                            whileHover={{ scale: 1.06 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
-                              isSelected
-                                ? "bg-foreground text-background"
-                                : "bg-secondary text-foreground hover:bg-primary-soft"
-                            }`}
-                          >
-                            {t}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                    <motion.button
-                      onClick={handleMoveToEmail}
-                      disabled={!canMoveToEmail}
-                      whileHover={canMoveToEmail ? { scale: 1.01 } : undefined}
-                      whileTap={canMoveToEmail ? { scale: 0.99 } : undefined}
-                      className={`block w-full rounded-xl py-3 text-center font-semibold transition-colors ${
-                        canMoveToEmail
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
-                          : "bg-primary/40 text-primary-foreground/60 cursor-not-allowed"
-                      }`}
-                    >
-                      {pickingButtonLabel}
-                    </motion.button>
-                    <p className="mt-3 text-xs text-muted-foreground text-center">
-                      Free to book · No card required
-                    </p>
-                  </motion.div>
-                )}
-
-                {step === "email" && (
-                  <motion.div
-                    key="email"
-                    initial={{ opacity: 0, x: 12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -12 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <button
-                      onClick={() => setStep("picking")}
-                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mb-3"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" /> Back
-                    </button>
-                    <p className="font-display font-semibold text-foreground/80 mb-1">
-                      Almost there
-                    </p>
-                    <p className="text-sm text-muted-foreground mb-5">
-                      Booking{" "}
-                      <span className="font-semibold text-foreground">
-                        {selectedDate} at {selectedTime}
-                      </span>
-                      . Where should we send the confirmation?
-                    </p>
-                    <input
-                      type="email"
-                      autoFocus
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && canConfirm) handleConfirm();
-                      }}
-                      placeholder="you@example.com"
-                      className="w-full rounded-xl border border-border bg-background px-4 py-3 mb-4 focus:outline-none focus:border-primary"
-                    />
-                    <motion.button
-                      onClick={handleConfirm}
-                      disabled={!canConfirm}
-                      whileHover={canConfirm ? { scale: 1.01 } : undefined}
-                      whileTap={canConfirm ? { scale: 0.99 } : undefined}
-                      className={`block w-full rounded-xl py-3 text-center font-semibold transition-colors ${
-                        canConfirm
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
-                          : "bg-primary/40 text-primary-foreground/60 cursor-not-allowed"
-                      }`}
-                    >
-                      {canConfirm ? "Confirm booking" : "Add your email"}
-                    </motion.button>
-                    <p className="mt-3 text-xs text-muted-foreground text-center">
-                      We only use this to send your confirmation.
-                    </p>
-                  </motion.div>
-                )}
-
-                {step === "confirmed" && (
-                  <motion.div
-                    key="confirmed"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="py-8 text-center space-y-3"
-                  >
-                    <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-soft text-primary mx-auto">
-                      <BadgeCheck className="w-7 h-7" />
-                    </div>
-                    <p className="font-display font-bold text-xl text-foreground">
-                      Booked!
-                    </p>
-                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                      We&apos;ll send a confirmation to{" "}
-                      <span className="font-semibold text-foreground">{email}</span>{" "}
-                      for{" "}
-                      <span className="font-semibold text-foreground">
-                        {selectedDate} at {selectedTime}
-                      </span>{" "}
-                      in 2 minutes.
-                    </p>
-                    <button
-                      onClick={handleReset}
-                      className="text-xs text-primary font-semibold hover:underline pt-2"
-                    >
-                      Book another time
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </Reveal>
+          <Reveal delay={0.1} className="lg:col-span-6"><QuickVisitPlanner /></Reveal>
         </div>
       </div>
     </section>

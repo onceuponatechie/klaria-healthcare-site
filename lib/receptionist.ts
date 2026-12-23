@@ -19,6 +19,7 @@ export type Reply = {
   suggestions?: string[];
   actions?: ChatAction[];
   handoff?: { clinic: string; practice: string; reason: string };
+  urgent?: boolean;
 };
 
 const practicePatterns: Record<PracticeId, RegExp> = {
@@ -84,7 +85,7 @@ function handoff(context: ChatContext): Reply {
   const l = locations.find(x => x.id === context.location);
   const p = practices.find(x => x.id === context.practice);
   return {
-    text:"Of course. Sometimes it's easier to speak to someone. I’ve prepared a sample handoff for the reception team below.\n\nLive staff messaging isn't connected in this demo, so this request won't be sent. You can copy the outline or continue chatting here.",
+    text:"Of course. Let’s get your enquiry ready for Klaria’s reception team. I’ve included the details we’ve discussed so you won’t have to start from scratch.",
     context:{...context,topic:"handoff",pending:undefined},
     handoff:{clinic:l?.name ?? "Not selected",practice:p?.name ?? "Not selected",reason:context.topic === "booking" ? "Visit planning" : context.topic === "coverage" || context.topic === "fees" ? "Coverage and fees" : "General enquiry"},
     suggestions:["Plan a visit","Ask another question"],
@@ -99,8 +100,8 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
 
   // Direct potentially urgent or personal medical questions to appropriate care;
   // the chat does not evaluate, diagnose, prescribe or provide symptom triage.
-  if (match(s, /\b(emergenc(?:y|ies)|urgent medical|chest pain|cant breathe|cannot breathe|difficulty breathing|unconscious|severe bleeding|overdose|stroke|heart attack|suicid(?:al|e)|kill myself)\b/)) {
-    return makeReply("If this may be a medical emergency, seek urgent medical help now. Please contact your local emergency service or go to the nearest emergency department. This chat cannot assess symptoms or provide emergency care.",{...previous, pending:undefined},["Talk to a person"]);
+  if (match(s, /\b(emergenc(?:y|ies)|urgent medical|accident|road crash|car crash|seriously injured|badly injured|chest pain|cant breathe|cannot breathe|difficulty breathing|unconscious|severe bleeding|overdose|stroke|heart attack|suicid(?:al|e)|kill myself)\b/)) {
+    return {...makeReply("If someone is seriously injured or this may be a medical emergency, call your local emergency service now. In Ghana, call 112. Please don’t wait for a chat reply or reception handoff. This chat cannot assess symptoms or dispatch emergency help.", {...previous,pending:undefined}, undefined, [{label:"Call emergency services (Ghana)",href:"tel:112"}]), urgent:true};
   }
   if (match(s, /\b(talk|speak|chat|connect|contact|call|message|reach|transfer)\b.*\b(person|human|reception|receptionist|agent|staff|someone|doctor|nurse|team|whatsapp)\b|\b(real person|human agent|whatsapp|phone number|telephone|talk to someone|customer support|live agent|email address)\b/) || s === "human" || s === "receptionist" || s === "agent" || s === "phone" || s === "contact") {
     return handoff(context);
@@ -135,7 +136,7 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
   }
 
   if (match(s, /\b(cancel|cancellation|reschedule|move my (appointment|visit)|change my (appointment|booking)|appointment status|confirmation|confirmed|check my appointment)\b/)) {
-    return makeReply("I can help you prepare new visit preferences, but I cannot look up, confirm, cancel or reschedule an existing booking. That would need the reception team. No appointment is submitted or reserved by this demo.", {...context,topic:"booking",pending:undefined},["Talk to a person","Plan a new visit"],[topicAction(context)]);
+    return makeReply("I can help you prepare new visit preferences, but I cannot look up, confirm, cancel or reschedule an existing booking. That would need the reception team. No appointment has been submitted or reserved here.", {...context,topic:"booking",pending:undefined},["Talk to a person","Plan a new visit"],[topicAction(context)]);
   }
 
   if (match(s, /\b(what should i bring|what to bring|bring|first (visit|appointment|time)|prepare|documents|records|before i arrive)\b/)) {

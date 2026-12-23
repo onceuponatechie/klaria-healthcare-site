@@ -3,7 +3,7 @@
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, ClipboardCopy, Headset, HeartPulse, MessageCircle, RotateCcw, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, ChevronDown, ClipboardCopy, Headset, HeartPulse, MessageCircle, Phone, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { answerReceptionist, welcomeReply, type ChatContext, type Reply } from "@/lib/receptionist";
 
@@ -16,7 +16,7 @@ const MAX_MESSAGES = 41;
 function HandoffCard({handoff}:{handoff:NonNullable<Reply["handoff"]>}) {
   const [copied,setCopied] = useState(false);
   const [copyError,setCopyError] = useState(false);
-  const details = `Klaria reception enquiry (demo)\nClinic: ${handoff.clinic}\nPractice: ${handoff.practice}\nReason: ${handoff.reason}\nNot submitted.`;
+  const details = `Klaria reception enquiry\nClinic: ${handoff.clinic}\nPractice: ${handoff.practice}\nReason: ${handoff.reason}\nNot submitted.`;
   async function copy() {
     try {
       await navigator.clipboard.writeText(details);
@@ -26,15 +26,16 @@ function HandoffCard({handoff}:{handoff:NonNullable<Reply["handoff"]>}) {
   return <div className="mt-3 rounded-2xl border border-border bg-white p-3.5 space-y-3">
     <div className="flex items-center gap-2.5">
       <span className="rounded-xl bg-primary-soft text-primary grid place-items-center w-9 h-9 shrink-0"><Headset className="w-5 h-5" /></span>
-      <div className="min-w-0"><p className="font-bold text-sm">Reception handoff</p><p className="text-[11px] text-muted-foreground">Demo preview · Not sent</p></div>
+      <div className="min-w-0"><p className="font-bold text-sm">Klaria reception team</p><p className="text-[11px] text-muted-foreground">Your enquiry is ready</p></div>
     </div>
+    <div className="rounded-xl bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-foreground">Live reception is not connected yet. Your enquiry has not been sent.</div>
     <dl className="space-y-1.5 border-t border-border pt-2.5 text-xs">
       <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Clinic</dt><dd className="font-semibold text-right">{handoff.clinic}</dd></div>
       <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Practice</dt><dd className="font-semibold text-right">{handoff.practice}</dd></div>
       <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Reason</dt><dd className="font-semibold text-right">{handoff.reason}</dd></div>
     </dl>
     <button type="button" onClick={copy} className="w-full flex items-center justify-center gap-2 rounded-xl bg-foreground text-background py-2.5 text-xs font-semibold hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none">
-      {copied ? <Check className="w-4 h-4"/> : <ClipboardCopy className="w-4 h-4"/>}{copied ? "Copied" : "Copy enquiry outline"}
+      {copied ? <Check className="w-4 h-4"/> : <ClipboardCopy className="w-4 h-4"/>}{copied ? "Copied" : "Copy enquiry for reception"}
     </button>
     {copyError && <p role="status" className="text-xs text-muted-foreground">Couldn&apos;t copy automatically. You can select the details above.</p>}
   </div>
@@ -73,15 +74,16 @@ export function KlariaChat() {
     setDraft("");
     setResponding(true);
     pending.current=true;
-    // A short transition gives the new message a readable rhythm, without any
-    // pretend "human typing" or implying a network request.
-    timer.current=setTimeout(()=>{
+    const deliver=()=>{
       setConversation(answer.context);
       setMessages(prev=>[...prev.slice(-(MAX_MESSAGES-1)),{id:nextId.current++,role:"assistant",reply:answer}]);
       setResponding(false);
       pending.current=false;
       timer.current=null;
-    },reduceMotion ? 0 : 320);
+    };
+    // Emergency messages bypass the presentation delay.
+    if (answer.urgent) deliver();
+    else timer.current=setTimeout(deliver,2000);
   }
 
   function restart() {
@@ -140,12 +142,12 @@ export function KlariaChat() {
                     <div className="min-w-0 w-full max-w-[calc(100%-2.375rem)]">
                       <p className="text-[10px] tracking-wide text-muted-foreground font-semibold mb-1.5">Klaria</p>
                       <div className="bg-white border border-border rounded-2xl rounded-tl-sm px-3.5 py-3 text-foreground text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{message.reply.text}</div>
-                      {message.reply.actions?.length ? <div className="mt-2 flex flex-col gap-1.5">{message.reply.actions.map(action=><Link key={action.href+action.label} href={action.href} onClick={()=>setOpen(false)} className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-white px-3 py-2.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors">{action.label}<ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-primary" /></Link>)}</div> : null}
+                      {message.reply.actions?.length ? <div className="mt-2 flex flex-col gap-1.5">{message.reply.actions.map(action=>action.href.startsWith("tel:") ? <a key={action.href} href={action.href} className="flex items-center justify-between gap-3 rounded-xl bg-foreground text-background px-3 py-2.5 text-xs font-semibold hover:bg-foreground/90">{action.label}<Phone className="w-3.5 h-3.5 shrink-0" /></a> : <Link key={action.href+action.label} href={action.href} onClick={()=>setOpen(false)} className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-white px-3 py-2.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors">{action.label}<ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-primary" /></Link>)}</div> : null}
                       {message.reply.handoff && <HandoffCard handoff={message.reply.handoff}/>}
                     </div>
                   </div>
               )}
-              {responding && <div role="status" className="flex items-center gap-2.5"><span className="grid place-items-center w-7 h-7 shrink-0 rounded-full bg-primary-soft text-primary"><HeartPulse className="w-4 h-4"/></span><span className="text-xs text-muted-foreground">Preparing a reply…</span></div>}
+              {responding && <div role="status" className="flex items-center gap-2.5"><span className="grid place-items-center w-7 h-7 shrink-0 rounded-full bg-primary-soft text-primary"><HeartPulse className="w-4 h-4"/></span><div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-white px-3.5 py-2.5"><span aria-hidden className="flex items-center gap-1">{[0,1,2].map(i=><span key={i} className="w-1.5 h-1.5 rounded-full bg-primary/70 motion-safe:animate-bounce" style={{animationDelay:`${i * 150}ms`,animationDuration:"900ms"}} />)}</span><span className="text-xs text-muted-foreground">Preparing a reply…</span></div></div>}
               {!responding && activeReply?.suggestions?.length ? <div className="pl-9 flex flex-wrap gap-1.5" aria-label="Suggested replies">
                 {activeReply.suggestions.map(s=><button type="button" key={s} onClick={()=>submit(s)} className="border border-primary/25 rounded-full bg-white px-3 py-1.5 text-xs leading-5 font-semibold text-foreground hover:border-primary hover:text-primary hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{s}</button>)}
               </div>:null}
@@ -153,7 +155,7 @@ export function KlariaChat() {
             <footer className="shrink-0 bg-card border-t border-border px-4 pt-2.5 pb-3 space-y-2">
               <div className="flex justify-between gap-2 items-center">
                 <button type="button" onClick={()=>submit("Talk to a person")} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline disabled:opacity-60"><Headset className="w-4 h-4 text-primary"/>Talk to a person</button>
-                <span className="text-[10px] text-muted-foreground">Not for emergencies</span>
+                <a href="tel:112" className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:underline"><Phone className="w-3 h-3 shrink-0" />Emergency? Call 112 (Ghana)</a>
               </div>
               <form onSubmit={e=>{e.preventDefault();submit(draft);}} className="rounded-2xl border border-border focus-within:border-primary/60 flex items-center gap-2 pl-3 pr-1.5 py-1.5 bg-background">
                 <input ref={input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={MAX_LENGTH} placeholder="Type your question…" aria-label="Your message" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm py-2 outline-none placeholder:text-muted-foreground" />

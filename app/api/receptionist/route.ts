@@ -39,7 +39,7 @@ export async function POST(request:Request) {
   const input=parseConversationRequest(body);
   if(!input)return Response.json({error:"invalid_request"},{status:400,headers});
   const local=protectedReply(input.question,input.context);
-  if(local)return Response.json({reply:local,source:"local"},{headers});
+  if(local)return Response.json({reply:local,source:"local",reason:"protected"},{headers});
   const fallback=answerReceptionist(input.question,input.context);
   // Opt in only after a project-level budget and credit eligibility are verified.
   if(process.env.KLARIA_LIVE_CHAT!=="true")return Response.json({reply:fallback,source:"local",reason:"not_enabled"},{headers});

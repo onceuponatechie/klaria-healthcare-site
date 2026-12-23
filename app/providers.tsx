@@ -7,7 +7,7 @@ import { useState } from "react";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { WhatsAppFab } from "@/components/site/WhatsAppFab";
+import { KlariaChat } from "@/components/site/KlariaChat";
 
 export function Providers({
   children,
@@ -26,7 +26,7 @@ export function Providers({
               <div key={pathname}>{children}</div>
             </AnimatePresence>
             <Footer />
-            <WhatsAppFab />
+            <KlariaChat />
           </div>
         </QueryClientProvider></MotionConfig>
   );

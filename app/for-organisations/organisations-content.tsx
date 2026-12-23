@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, HeartPulse, Building2, ShieldCheck, ClipboardCheck, Users, CalendarCheck, Copy, Check, ChevronDown } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import employer from "@/assets/employer-consult.webp";
-import team from "@/assets/doc-action-1.jpg";
+import team from "@/assets/partner-meeting.webp";
 
 const offers = [
   {icon:Building2,title:"Corporate outpatient care",body:"Help your employees access outpatient consultations across Klaria’s Ghana clinic network, with agreed eligibility, service scope and coverage.",items:["Defined access to clinical practices","Clear coverage and referral arrangements","Visit planning and care coordination"],interest:"Corporate outpatient care"},
@@ -61,7 +61,7 @@ export default function OrganisationsContent() {
       </div>
     </section>
     <section className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-      <Reveal className="lg:col-span-5"><Image src={team} alt="Healthcare professional speaking with a patient" className="w-full aspect-[4/5] object-cover rounded-[2rem] shadow-float" loading="lazy" sizes="(max-width: 1023px) 100vw, 40vw"/></Reveal>
+      <Reveal className="lg:col-span-5"><Image src={team} alt="Clinic professionals and a partner reviewing an outpatient care arrangement" className="w-full aspect-[4/5] object-cover rounded-[2rem] shadow-float" loading="lazy" sizes="(max-width: 1023px) 100vw, 40vw"/></Reveal>
       <Reveal className="lg:col-span-7 space-y-6">
         <SectionEyebrow>Our approach</SectionEyebrow><h2 className="text-4xl sm:text-5xl font-extrabold tracking-tighter text-balance">Good partnerships make care easier to navigate.</h2>
         <div className="divide-y divide-border">{steps.map((s,i)=><div key={s.title} className="flex items-start gap-4 py-4"><span className="shrink-0 w-10 h-10 rounded-xl bg-primary-soft text-primary font-bold grid place-items-center tabular-nums">{String(i+1).padStart(2,"0")}</span><div><h3 className="font-bold text-lg">{s.title}</h3><p className="text-muted-foreground mt-1">{s.text}</p></div></div>)}</div>

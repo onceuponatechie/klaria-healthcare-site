@@ -3,9 +3,9 @@ import b1 from "@/assets/blog-1.jpg";
 import b2 from "@/assets/blog-2.jpg";
 import b3 from "@/assets/blog-3.jpg";
 import clinic from "@/assets/blog-hero.jpg";
-import consult from "@/assets/doc-action-5.jpg";
-import bp from "@/assets/cardiology-consult.webp";
-import vision from "@/assets/service-optometry.jpg";
+import consult from "@/assets/journal-child-visit.webp";
+import bp from "@/assets/journal-blood-pressure.webp";
+import vision from "@/assets/journal-eye-care.webp";
 
 export type PostData = {
   title: string; cat: string; date: string; read: string; img: StaticImageData;

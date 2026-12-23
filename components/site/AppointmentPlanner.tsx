@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { VisitLink } from "@/components/site/VisitLink";
 import { Calendar, BadgeCheck, Copy, ArrowLeft } from "lucide-react";
 import { locations, practices } from "@/lib/clinic";
 import { appointmentTimes, availableTimes } from "@/lib/availability";
@@ -77,7 +77,7 @@ export function QuickVisitPlanner() {
       <CareChoices location={location} service={service} onLocation={value=>{setLocation(value);setTime("");}} onService={value=>{setService(value);setTime("");}} compact />
       <fieldset><legend className={labelClass}>Choose a date</legend><DateChoices dates={dates} value={date} onChange={value=>{setDate(value);setTime("");}} compact /></fieldset>
       <fieldset><legend className={labelClass}>Available times</legend><TimeChoices value={time} onChange={setTime} available={available} ready={Boolean(location&&service&&date)} compact /></fieldset>
-      {ready ? <Link href={`/contact?location=${encodeURIComponent(location)}&service=${encodeURIComponent(service)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`} className="block w-full rounded-xl py-3 text-center font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">Continue to visit details</Link> :
+      {ready ? <VisitLink loadingLabel="Opening visit details…" href={`/contact?location=${encodeURIComponent(location)}&service=${encodeURIComponent(service)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`} className="block w-full rounded-xl py-3 text-center font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">Continue to visit details</VisitLink> :
         <button type="button" disabled className="block w-full rounded-xl py-3 text-center font-semibold bg-primary/40 text-primary-foreground/60 cursor-not-allowed">{slotLabel(location,service,date,time)}</button>}
     </div>
     <p className="mt-3 text-xs text-muted-foreground text-center">Times subject to clinic confirmation</p>

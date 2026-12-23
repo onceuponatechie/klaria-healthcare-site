@@ -145,7 +145,10 @@
     animation: marquee 40s linear infinite;
   }
   .ticker {
-    animation: marquee 40s linear infinite;
+    animation: marquee 28s linear infinite;
+  }
+  @media (min-width: 640px) {
+    .ticker { animation-duration: 40s; }
   }
   .ticker-slow {
     animation: marquee 70s linear infinite;

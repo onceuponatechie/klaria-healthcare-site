@@ -33,7 +33,7 @@ export default function NotFound() {
             href="/contact"
             className="inline-flex items-center justify-center rounded-xl border border-border bg-card text-foreground px-5 py-3 text-sm font-semibold hover:bg-secondary transition-colors"
           >
-            Book a consultation
+            Plan a visit
           </Link>
         </div>
       </div>

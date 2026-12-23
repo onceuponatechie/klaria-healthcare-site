@@ -10,7 +10,9 @@ const links = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/services", label: "Services" },
-  { to: "/blog", label: "Blog" },
+  { to: "/locations", label: "Locations" },
+  { to: "/for-organisations", label: "For organisations" },
+  { to: "/blog", label: "Journal" },
 ] as const;
 
 export function Navbar() {
@@ -30,6 +32,11 @@ export function Navbar() {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, []);
   const isActive = (to: string) => {
     if (to === "/") return pathname === "/";
     return pathname.startsWith(to);
@@ -61,7 +68,7 @@ export function Navbar() {
               <span className="text-base sm:text-lg tracking-tight">Klaria</span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-1">
               {links.map((l) => (
                 <Link
                   key={l.to}
@@ -84,13 +91,13 @@ export function Navbar() {
                   className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-5 py-3 text-sm font-semibold shadow-glass hover:bg-primary/90 transition-colors"
                 >
                   <Calendar className="w-4 h-4" />
-                  Book Appointment
+                  Plan a visit
                 </Link>
               </motion.div>
               <button
                 onClick={() => setOpen(true)}
-                className="md:hidden grid place-items-center w-10 h-10 rounded-xl glass text-foreground"
-                aria-label="Open menu"
+                className="lg:hidden grid place-items-center w-10 h-10 rounded-xl glass text-foreground"
+                aria-label="Open menu" aria-expanded={open}
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -108,7 +115,7 @@ export function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-[60] bg-foreground/30 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-[60] bg-foreground/30 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
               key="dr"
@@ -116,7 +123,7 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 240 }}
-              className="fixed right-0 top-0 z-[70] h-full w-[82%] max-w-sm glass-strong p-6 flex flex-col md:hidden"
+              className="fixed right-0 top-0 z-[70] h-full w-[82%] max-w-sm glass-strong p-6 flex flex-col lg:hidden"
             >
               <div className="flex items-center justify-between mb-10">
                 <span className="font-display font-bold text-lg">Klaria</span>
@@ -128,7 +135,7 @@ export function Navbar() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <nav className="flex flex-col gap-1">
+              <nav className="flex flex-col gap-1 overflow-y-auto">
                 {links.map((l, i) => (
                   <motion.div
                     key={l.to}
@@ -154,7 +161,7 @@ export function Navbar() {
                   onClick={() => setOpen(false)}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-primary text-primary-foreground px-5 py-4 font-semibold shadow-glass"
                 >
-                  <Calendar className="w-5 h-5" /> Book Appointment
+                  <Calendar className="w-5 h-5" /> Plan a visit
                 </Link>
               </div>
             </motion.aside>

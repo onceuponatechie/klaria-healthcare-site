@@ -1,17 +1,16 @@
 # Klaria Health
 
-A modern, multi-specialty clinic site for the way people actually book healthcare in 2026; calm, fast, mobile-first, and built on a stack designed to scale.
+A modern, multi-specialty Ghanaian outpatient healthcare website, built around how people actually access care: calm, mobile-first, and intentionally clear.
 
-**Live site:** [klaria-healthcare.vercel.app](https://klaria-healthcare.vercel.app)
+**Original site:** [klaria-healthcare.vercel.app](https://klaria-healthcare.vercel.app)
+
 **Built by:** [Essy Udeme](https://linkedin.com/in/essyudeme)
-
----
 
 ## What this is
 
-A six-page healthcare clinic site, built from the ground up in Next.js 16 with the App Router, TypeScript, Tailwind v4, and Framer Motion. It covers everything a modern clinic actually needs to convert nervous patients into booked appointments: a clear home page, a real specialists page, a journal with dynamic blog routing, an about page that doesn't read like a corporate brochure, and a contact flow that's simple and expressive.
+Klaria is a fictional healthcare brand and portfolio case study. This branch aligns the original digital experience with the final market-entry strategy: the established Ghana network of three clinics in Accra and Kumasi, six outpatient practices, and employer and partner journeys. It does not represent a launched Nigerian clinic or a live medical service.
 
-The clinic is fictional. The engineering is not.
+The original visual system remains: Next.js App Router, TypeScript, Tailwind CSS v4 and OKLCH tokens, Plus Jakarta Sans, Framer Motion and the responsive site shell. The original homepage hero, portrait cards, moving marquees, testimonial carousel and appointment-picker styling have been restored. Selected speciality, employer and journal photographs have been refreshed to reflect a varied patient population and realistic clinic interiors. Inner pages share the original palette, type, spacing and navigation, with clearer practice, clinic, enquiry and visit journeys.
 
 ## Why it exists
 
@@ -19,46 +18,22 @@ I wanted to prove out a stack and a workflow I could ship to real clients in the
 
 Along the way, I treated it as a deep study: how a multi-specialty clinic site should _feel_, how to make booking friction disappear, where to put trust signals, when to use motion and when to leave it still, and how to give a static site real polish without losing performance.
 
-## Stack
+## Pages
 
-- **Framework:** Next.js 16 (App Router, Turbopack)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS v4 (with OKLCH design tokens for perceptually-uniform color)
-- **Motion:** Framer Motion
-- **UI primitives:** shadcn/ui (Radix under the hood)
-- **Icons:** Lucide
-- **Forms & validation:** React Hook Form + Zod
-- **Package manager:** pnpm
-- **Deployment:** Vercel
+- `/` — Brand overview, access routes, clinical practices, specialist carousel, illustrative patient stories, journal, FAQ, visit planner
+- `/about` — The Ghana brand story, milestones, practices and values
+- `/services` — Six interactive practice panels; optionally select a practice with `?practice=fam`, `ped`, `car`, `dent`, `opt` or `phy`
+- `/locations` — Three scenario clinics with location-specific visit links
+- `/for-organisations` — Ghana corporate outpatient arrangements, proposed Klaria Care Programmes and exploratory provider partnerships, enquiry preview
+- `/blog` — Searchable, filterable Klaria Journal using the same article data as the home page
+- `/blog/[slug]` — Individual articles with related reading and proper 404 handling
+- `/contact` — Visit preference planner. Service, location, date and time can be preselected using URL parameters.
 
-## What's inside
+## Honesty and demo behaviour
 
-**Pages**
+The brand history, clinic count and locations, practice names and payer categories come from the fictional client scenario. Patient stories, named specialist profiles, clinic street addresses and appointment inventory are fictional design content created for the brand concept; they must be verified or replaced before any launch as a medical service. The appointment planner uses deterministic sample availability; the original ratings and patient counts in the homepage review card are illustrative portfolio content, not verified reviews or real patient totals. Appointment inventory is sample data. No real response promises or staff credentials are verified. Location links open the surrounding district, not an unverified clinic pin. Telephone links should only be added once published clinic numbers are supplied. Region-specific details are in `lib/clinic.ts`. The employer-funded hypertension programme is a proposal under exploration, not a currently available clinical service outside Ghana.
 
-- `/` — Home with hero, trust strip, specialties, doctor gallery, testimonial carousel, journal preview, FAQ, and booking CTA
-- `/about` — Mission, founding story, specialist team, and the six promises that guide every visit
-- `/services` — Six in-house specialties with details, FAQs, and one-tap booking per service
-- `/blog` — Featured post, category filtering, and a grid of journal entries
-- `/blog/[slug]` — Dynamic blog post route with proper 404 handling for missing slugs
-- `/contact` — Direct contact details, online booking widget, and a WhatsApp message option
-
-**Highlights worth opening the dev tools for**
-
-- Page transitions via `AnimatePresence` keyed on the route — every navigation feels intentional
-- Scroll-aware navbar that swaps from translucent to glass-blurred at 12px
-- A from-scratch `MagneticButton` component that picks between `<a>` for anchors and Next.js `<Link>` for routes
-- A type-safe dynamic route using React 19's `use()` hook to unwrap the params Promise inside a client component
-- Floating WhatsApp button with spring-loaded entrance — because this site is built for markets where WhatsApp _is_ the customer support channel
-
-## Notes from the build
-
-Three things I'd flag if I were handing this off:
-
-1. **The design tokens are OKLCH, not hex.** Modern browsers handle it natively. If you're extending the palette, work in OKLCH; the perceptual uniformity is worth the small learning curve. Tokens live in `app/globals.css` under `@theme inline`.
-
-2. **WhatsApp is a feature, not a quirk.** For a Lagos or Nairobi clinic, WhatsApp is often the _primary_ support channel. If you fork this for a US-only practice, swap the WhatsApp FAB for an SMS or in-app chat. It's an intentional choice, not a placeholder.
-
-3. **The site is statically generated.** For a production clinic with a non-technical admin who needs to publish blog posts and update doctor profiles without engineering, the next move is layering Sanity CMS on top of this build. The structure is already organized to make that swap straightforward.
+No contact details or health information are collected or sent. The appointment and organisation forms prepare an explicitly labelled local preview and allow copying preferences. There is no live booking, CRM, payment, email or WhatsApp integration. Those require verified clinic details, an authorised backend, appropriate patient privacy safeguards and operational approval before production use. Images are illustrative, not photographs of real Klaria practitioners or premises.
 
 ## Running locally
 
@@ -67,34 +42,18 @@ pnpm install
 pnpm dev
 ```
 
-Visit `http://localhost:3000`.
+Visit `http://localhost:3000`. Run `pnpm build` for a production build, `pnpm lint` for static analysis.
 
 ## Project structure
 
-```
-klaria-healthcare-site/
-├── app/                  # Next.js App Router pages
-│   ├── about/
-│   ├── blog/
-│   │   └── [slug]/       # Dynamic blog post route
-│   ├── contact/
-│   ├── services/
-│   ├── globals.css       # Tailwind v4 + Klaria design tokens
-│   ├── layout.tsx        # Root layout, fonts, providers
-│   └── page.tsx          # Home
-├── assets/               # Static imagery (heroes, doctors, services)
-├── components/
-│   ├── site/             # Klaria-specific components (Navbar, Footer, etc.)
-│   └── ui/               # shadcn/ui primitives
-├── hooks/                # Custom React hooks
-├── lib/                  # Utilities (cn helper, etc.)
-└── public/
-```
+- `app/` — route pages and shared styles (OKLCH design tokens)
+- `assets/` — original editorial imagery and portraits
+- `components/site/` — reusable site shell, navigation, footer and appointment planner
+- `components/ui/` — existing Radix-based primitives
+- `lib/clinic.ts` — scenario facts and FAQs
 
 ## Credits
 
-Design system and component patterns informed by shadcn/ui and the Radix UI primitive library. All copy, structure, and engineering decisions by [Essy Udeme](https://linkedin.com/in/essyudeme).
+Design system and component patterns informed by shadcn/ui and the Radix UI primitive library. Original design, copy, structure, and engineering by [Essy Udeme](https://linkedin.com/in/essyudeme).
 
----
-
-_Klaria is a fictional clinic. Any resemblance to real practices is incidental._
+The clinic is fictional. The engineering is not.

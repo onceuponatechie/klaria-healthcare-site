@@ -1,27 +1,34 @@
 "use client";
 import { motion } from "framer-motion";
-import { Sparkles, HeartHandshake, Eye, Leaf, Shield, Lightbulb } from "lucide-react";
+import { Sparkles, HeartHandshake, Eye, Leaf, Shield, Lightbulb, ArrowRight, MapPin, Calendar, Stethoscope } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import clinic from "@/assets/clinic-interior.jpg";
-import doc1 from "@/assets/doctor-1.jpg";
-import doc2 from "@/assets/doctor-2.jpg";
+import familyPortrait from "@/assets/doctor-family.webp";
+import cardiologyPortrait from "@/assets/doctor-cardiology.webp";
+import dentistPortrait from "@/assets/doctor-dentistry.webp";
+import physioPortrait from "@/assets/doctor-physiotherapy.webp";
 import doc3 from "@/assets/doctor-3.jpg";
 import doc4 from "@/assets/doctor-4.jpg";
+import { milestones } from "@/lib/clinic";
+import Link from "next/link";
+import { InnerCareCTA } from "@/components/site/InnerCareCTA";
 
 const team = [
-  { name: "Dr. Sofia Martinez", role: "Family Medicine · Founder", img: doc1 },
-  { name: "Dr. Arjun Mehta", role: "Cardiology", img: doc2 },
-  { name: "Dr. Adaeze Okafor", role: "Pediatrics", img: doc3 },
-  { name: "Dr. Henrik Lange", role: "Optometry", img: doc4 },
+  { name: "Dr. Akosua Mensah", role: "Family Medicine", id: "fam", img: familyPortrait },
+  { name: "Dr. Adaeze Okafor", role: "Paediatrics", id: "ped", img: doc3 },
+  { name: "Dr. Kofi Addo", role: "Cardiology", id: "car", img: cardiologyPortrait },
+  { name: "Dr. Abena Osei", role: "Dentistry", id: "dent", img: dentistPortrait },
+  { name: "Dr. Henrik Lange", role: "Optometry", id: "opt", img: doc4 },
+  { name: "Dr. Kwame Owusu", role: "Physiotherapy", id: "phy", img: physioPortrait },
 ];
 
 const values = [
   { icon: HeartHandshake, title: "Empathy first", body: "We listen before we treat. Every plan starts with your story.", h: 1 },
   { icon: Lightbulb, title: "Quiet innovation", body: "We adopt new tools only when they make care kinder, faster or safer.", h: 2 },
-  { icon: Eye, title: "Radical transparency", body: "Clear pricing, clear paperwork, clear next steps. Always.", h: 1 },
-  { icon: Shield, title: "Safety as a craft", body: "Sterilisation, privacy and outcomes audited weekly — not annually.", h: 2 },
+  { icon: Eye, title: "Radical transparency", body: "Clarity about pricing, paperwork and next steps.", h: 1 },
+  { icon: Shield, title: "Safety as a craft", body: "Respect clinical safety, patient privacy and clear responsibilities.", h: 2 },
   { icon: Leaf, title: "Whole-person care", body: "Mind, body, lifestyle. We treat the human, not just the chart.", h: 1 },
-  { icon: Sparkles, title: "Joy in healing", body: "Beautiful spaces, warm staff, calm rituals. Healing should feel good.", h: 2 },
+  { icon: Sparkles, title: "Joy in healing", body: "Welcoming spaces, thoughtful conversations and a calmer visit.", h: 2 },
 ];
 
 export default function AboutContent() {
@@ -44,32 +51,38 @@ export default function AboutContent() {
             </Reveal>
             <Reveal delay={0.1}>
               <h1 className="mt-5 text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tighter text-background max-w-3xl leading-[0.95] text-balance">
-                A clinic built around the people we care for.
+                A healthcare network built around the people we care for.
               </h1>
             </Reveal>
             <Reveal delay={0.18}>
               <p className="mt-5 text-background/85 text-lg max-w-xl">
-                Founded in 2019 by patients who had simply had enough of forgetting that healthcare is the biggest priority.
+                Founded in Accra in 2016. Today, Klaria brings six outpatient practices to three clinics across Accra and Kumasi.
               </p>
             </Reveal>
           </div>
         </div>
       </section>
 
+      <section className="border-b border-border bg-surface/60">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-9 grid grid-cols-3 divide-x divide-border">
+          {[{n:"2016",t:"Founded in Accra",icon:Calendar},{n:"3",t:"Clinics in Ghana",icon:MapPin},{n:"6",t:"Outpatient practices",icon:Stethoscope}].map(v=><Reveal key={v.t}><div className="flex flex-col sm:flex-row items-center sm:justify-center gap-1.5 sm:gap-4 text-center sm:text-left px-2"><v.icon className="w-5 h-5 sm:w-7 sm:h-7 text-primary shrink-0"/><div><p className="text-2xl sm:text-4xl font-extrabold tracking-tight">{v.n}</p><p className="text-[11px] sm:text-sm text-muted-foreground leading-snug">{v.t}</p></div></div></Reveal>)}
+        </div>
+      </section>
       <Story />
+      <History />
       <Team />
       <Values values={values} />
+      <InnerCareCTA title="Come experience care designed around you." description="Find a Klaria clinic near you, or explore the practice that best fits your needs." secondaryHref="/services" secondaryAction="Explore our practices"/>
     </PageShell>
   );
 }
 
 function Story() {
   const lines = [
-    "Klaria began with a simple, frustrating waiting room.",
-    "Three hours, two strangers, one apology that never came.",
-    "We left convinced that modern healthcare deserved better defaults.",
-    "Warmer rooms, shorter waits, doctors with time, prices you understand.",
-    "Today, that conviction is our quiet operating system.",
+    "Klaria began in Accra in 2016 with a simple conviction: healthcare should be easier to access and understand.",
+    "From our first clinic in Cantonments, we have grown by staying close to the everyday needs of patients and families. We introduced digital booking and a patient platform to make access a little simpler.",
+    "Today, we bring six clinical practices together across Cantonments, East Legon and Kumasi. Patients access care through NHIS, private or corporate coverage, and direct payment.",
+    "We want each visit to feel connected to the next: time to listen, clear information and an appropriate plan for ongoing care.",
   ];
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 grid lg:grid-cols-12 gap-10 lg:gap-16">
@@ -96,6 +109,15 @@ function Story() {
   );
 }
 
+function History() {
+  return <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-20 sm:pb-28">
+    <Reveal className="space-y-4 mb-10"><SectionEyebrow>Our journey</SectionEyebrow><h2 className="text-4xl sm:text-5xl font-extrabold tracking-tighter">Growing with our communities.</h2></Reveal>
+    <div className="relative grid sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-4">
+      <div aria-hidden className="hidden lg:block absolute top-[11px] left-3 right-3 h-px bg-border"/>
+      {milestones.map((m,i)=><Reveal key={m.year} delay={i*0.07}><div className="relative flex gap-4 lg:block"><span className="relative z-10 grid place-items-center w-6 h-6 rounded-full bg-primary-soft border-2 border-primary shrink-0 mb-4"><span className="w-2 h-2 rounded-full bg-primary"/></span><div><p className="text-3xl font-bold tracking-tight">{m.year}</p><p className="mt-2 text-muted-foreground">{m.text}</p></div></div></Reveal>)}
+    </div>
+  </section>;
+}
 function Team() {
   return (
     <section className="bg-surface/60 border-y border-border/60 py-20 sm:py-28">
@@ -105,33 +127,28 @@ function Team() {
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground text-balance">
             The people behind your care.
           </h2>
+          <p className="text-lg text-muted-foreground">Meet some of the practitioners across our six specialties.</p>
         </Reveal>
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {team.map((m, i) => (
             <Reveal key={m.name} delay={i * 0.06}>
-              <div className="group relative rounded-3xl overflow-hidden bg-card shadow-soft hover:shadow-float transition-shadow">
-                <div className="aspect-[4/5] overflow-hidden">
+              <Link href={`/services?practice=${m.id}`} className="group block relative rounded-3xl overflow-hidden bg-card shadow-soft hover:shadow-float transition-shadow h-full">
+                <div className="relative aspect-[4/5] overflow-hidden">
                   <motion.img
                     src={m.img.src}
-                    alt={m.name}
+                    alt={`${m.role} specialist`}
                     loading="lazy"
-                    className="w-full h-full object-cover"
-                    whileHover={{ scale: 1.08 }}
+                    className="w-full h-full object-cover object-top"
+                    whileHover={{ scale: 1.06 }}
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute inset-x-0 bottom-0 p-5 translate-y-2 group-hover:translate-y-0 transition-transform">
-                  <p className="text-background font-semibold text-lg opacity-0 group-hover:opacity-100 transition-opacity">{m.role}</p>
-                  <a href="#" className="mt-2 inline-flex items-center gap-1.5 text-xs text-background/90 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Sparkles className="w-3.5 h-3.5" /> View credentials
-                  </a>
+                <div className="p-5 flex items-center justify-between gap-3">
+                  <div className="min-w-0"><p className="font-semibold text-foreground leading-tight">{m.name}</p><p className="text-sm text-muted-foreground mt-1">{m.role}</p></div>
+                  <span className="grid place-items-center w-9 h-9 rounded-full bg-primary-soft text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0"><ArrowRight className="w-4 h-4"/></span>
                 </div>
-                <div className="p-5">
-                  <p className="font-semibold text-foreground">{m.name}</p>
-                  <p className="text-sm text-muted-foreground">{m.role}</p>
-                </div>
-              </div>
+              </Link>
             </Reveal>
           ))}
         </div>

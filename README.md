@@ -57,3 +57,9 @@ Visit `http://localhost:3000`. Run `pnpm build` for a production build, `pnpm li
 Design system and component patterns informed by shadcn/ui and the Radix UI primitive library. Original design, copy, structure, and engineering by [Essy Udeme](https://linkedin.com/in/essyudeme).
 
 The clinic is fictional. The engineering is not.
+
+### Virtual receptionist
+
+The floating chat opens an accessible, browser-local conversation. The receptionist answers common service, location, coverage, visit-planning and partnership questions using `lib/clinic.ts` and `lib/receptionist.ts`. Clinic and practice selections carry into the existing appointment preference planner. The human-handoff card prepares an explicitly labelled sample enquiry for copying; it does not send messages or connect to a live receptionist.
+
+Chat data stays in volatile browser state (not local storage, analytics, or a backend). It does not offer diagnosis, treatment, triage, verified fees, live opening hours, or real appointment inventory. A future model provider can replace the local response engine behind its typed reply contract once budget, privacy, clinical safeguards and a real support channel are approved.

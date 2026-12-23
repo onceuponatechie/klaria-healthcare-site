@@ -3,8 +3,10 @@ import { motion } from "framer-motion";
 import { Sparkles, HeartHandshake, Eye, Leaf, Shield, Lightbulb, ArrowRight, MapPin, Calendar, Stethoscope } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import clinic from "@/assets/clinic-interior.jpg";
-import doc1 from "@/assets/doctor-1.jpg";
-import doc2 from "@/assets/doctor-2.jpg";
+import familyPortrait from "@/assets/doctor-family.webp";
+import cardiologyPortrait from "@/assets/doctor-cardiology.webp";
+import dentistPortrait from "@/assets/doctor-dentistry.webp";
+import physioPortrait from "@/assets/doctor-physiotherapy.webp";
 import doc3 from "@/assets/doctor-3.jpg";
 import doc4 from "@/assets/doctor-4.jpg";
 import { milestones } from "@/lib/clinic";
@@ -12,10 +14,12 @@ import Link from "next/link";
 import { InnerCareCTA } from "@/components/site/InnerCareCTA";
 
 const team = [
-  { name: "Dr. Sofia Martinez", role: "Family Medicine", id: "fam", img: doc1 },
-  { name: "Dr. Arjun Mehta", role: "Cardiology", id: "car", img: doc2 },
+  { name: "Dr. Akosua Mensah", role: "Family Medicine", id: "fam", img: familyPortrait },
   { name: "Dr. Adaeze Okafor", role: "Paediatrics", id: "ped", img: doc3 },
+  { name: "Dr. Kofi Addo", role: "Cardiology", id: "car", img: cardiologyPortrait },
+  { name: "Dr. Abena Osei", role: "Dentistry", id: "dent", img: dentistPortrait },
   { name: "Dr. Henrik Lange", role: "Optometry", id: "opt", img: doc4 },
+  { name: "Dr. Kwame Owusu", role: "Physiotherapy", id: "phy", img: physioPortrait },
 ];
 
 const values = [
@@ -123,9 +127,9 @@ function Team() {
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground text-balance">
             The people behind your care.
           </h2>
-          <p className="text-lg text-muted-foreground">Get to know a few of the practitioners who make care feel more personal.</p>
+          <p className="text-lg text-muted-foreground">Meet some of the practitioners across our six specialties.</p>
         </Reveal>
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {team.map((m, i) => (
             <Reveal key={m.name} delay={i * 0.06}>
               <Link href={`/services?practice=${m.id}`} className="group block relative rounded-3xl overflow-hidden bg-card shadow-soft hover:shadow-float transition-shadow h-full">

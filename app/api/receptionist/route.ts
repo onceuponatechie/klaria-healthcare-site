@@ -4,7 +4,7 @@ import { conversationalReply } from "@/lib/receptionist-gateway";
 import { answerReceptionist } from "@/lib/receptionist";
 
 export const runtime="nodejs";
-export const maxDuration=15;
+export const maxDuration=20;
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store","Content-Type":"application/json"};
 const buckets=new Map<string,{count:number;until:number}>();

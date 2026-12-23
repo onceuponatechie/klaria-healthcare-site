@@ -179,3 +179,6 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* Chat has a rounded focus-within border; keep the inner field clean. */
+.klaria-chat-input:focus, .klaria-chat-input:focus-visible { outline: none; box-shadow: none; }

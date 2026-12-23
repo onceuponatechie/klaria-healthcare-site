@@ -35,11 +35,34 @@ const locationPatterns: Record<LocationId, RegExp> = {
   "accra-2": /\b(east legon|legon)\b/,
   "kumasi": /\b(kumasi|nhyiaeso|ashanti)\b/,
 };
-const generalSuggestions = ["Plan a visit", "Find a clinic", "Insurance & fees", "Our specialties"];
+export const brandKnowledge = {
+  overview: "Klaria is a Ghanaian outpatient healthcare network founded in Accra in 2016. Its approach is to make healthcare easier to access, understand and navigate, with time to listen, clear information, thoughtful spaces and coordinated follow-up.",
+  mission: "Healthcare you'd recommend to your closest friend. Care should fit everyday life, with more human conversations, clarity about practical arrangements and continuity beyond the first visit.",
+  values: ["Empathy first", "Quiet innovation", "Radical transparency", "Safety as a craft", "Whole-person care", "Joy in healing"],
+  practiceTopics: {
+    fam: ["Routine health consultations", "Preventive care and wellness visits", "Ongoing condition reviews", "Appropriate specialist referrals"],
+    ped: ["Child health consultations", "Growth and development reviews", "Preventive child health visits", "Parent and caregiver guidance"],
+    car: ["Blood pressure reviews", "Cardiovascular health consultations", "Clinician-led assessment and follow-up", "Ongoing care coordination"],
+    dent: ["Routine dental checks", "Preventive oral care", "Assessment of dental concerns", "Restorative treatment discussions"],
+    opt: ["Vision assessments", "Routine eye health checks", "Corrective lens discussions", "Appropriate eye care referrals"],
+    phy: ["Mobility and movement assessments", "Individual rehabilitation planning", "Support for recovery and function", "Progress reviews"],
+  },
+  listedTeam: [
+    {name:"Dr. Akosua Mensah",practice:"Family Medicine"},
+    {name:"Dr. Adaeze Okafor",practice:"Paediatrics"},
+    {name:"Dr. Kofi Addo",practice:"Cardiology"},
+    {name:"Dr. Abena Osei",practice:"Dentistry"},
+    {name:"Dr. Henrik Lange",practice:"Optometry"},
+    {name:"Dr. Kwame Owusu",practice:"Physiotherapy"},
+  ],
+  organisations: "Corporate outpatient care, continuing care programme design and healthcare partnerships (employers, providers, insurers and benefits partners). Agree eligible services, scope, capacity, coverage and referral responsibilities before delivery. Hypertension is a continuing-care programme area in development; no active programme or outcome is guaranteed. Clinical decisions and individual patient information stay separate from employer reporting; agree aggregate service-level reporting separately.",
+  visitExperience: "Choose a location, practice and preferred visit time, have a conversation with a practitioner and understand the next steps, follow-up and practical arrangements. The site helps prepare visit preferences; it does not reserve appointments.",
+} as const;
+const generalSuggestions = ["About Klaria", "Our specialties", "Plan a visit", "Find a clinic", "Insurance & fees"];
 const locationSuggestions = locations.map(l => l.name.replace("Klaria ", ""));
 const practiceSuggestions = practices.map(p => p.name);
 export const welcomeReply: Reply = {
-  text: "Hi there! Welcome to Klaria. 👋\n\nI'm your virtual receptionist. I can help you find the right clinic, explore our practices or plan a visit. What can I help you with today?",
+  text: "Hi there! Welcome to Klaria. 👋\n\nI'm your virtual receptionist. Ask me about Klaria, the care we offer, finding a clinic or planning your visit. What would you like to know?",
   context: {},
   suggestions: generalSuggestions,
 };
@@ -109,6 +132,10 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
   }
   if (match(s, /\b(diagnos(?:e|is)|prescri(?:be|ption)|dosage|dose|what (medicine|drug|medication)|is it safe|what should i take|how to treat|symptom[s]?|i (feel (sick|unwell|dizzy|ill)|am feeling (sick|unwell|dizzy)|am experiencing|have (a fever|a headache|pain|a rash|nausea|cough|a cough))|my (head|chest|stomach|back|leg|arm|child|baby|blood pressure) (hurts|is|has|feels|isnt)|pain in|fever|headache|dizziness|sore throat|rash|blood pressure is|can i take|should i take)\b/)) {
     return {...makeReply("I'm sorry you're dealing with that. I'm a virtual receptionist, not a clinician, so I can't assess symptoms or recommend treatment. A qualified healthcare professional can advise you based on your situation.\n\nIf you already know the practice you want, I can help you find it or plan a visit.", {...previous,pending:undefined}, ["Our specialties","Plan a visit","Talk to a person"], [{label:"Explore practices",href:"/services"}]),localOnly:true};
+  }
+
+  if (match(s, /^(?:about klaria|what is klaria(?: all about)?|who (?:is|are) klaria|what kind of (?:brand|company|organisation|organization|business) is klaria|tell me (?:more )?about klaria|what (?:does|do) klaria do|what do you do|who are you guys|introduce klaria)$/) || match(s,/\b(?:klaria|your) (?:mission|vision|values|story|history|background|purpose|approach|philosophy)\b|\b(?:when was klaria founded|how did klaria start|what makes klaria different|what makes you different|what does klaria stand for)\b/)) {
+    return makeReply(`${brandKnowledge.overview} We bring six practices together across three clinics in Accra and Kumasi, with NHIS, private and corporate coverage, and direct payment. Our goal is care that respects your time and makes the next step clearer.`,{...context,topic:"general",pending:undefined},["Our specialties","Find a clinic","Organisation partnerships"],[{label:"Discover Klaria",href:"/about"},{label:"Explore our practices",href:"/services"}]);
   }
 
   if (match(s, /\b(nigeria|nigerian|lagos|abuja|ibadan|port harcourt|kenya|nairobi|south africa|outside ghana)\b/)) {
@@ -191,5 +218,5 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
   if (match(s,/^(hi|hello|hey|good morning|good afternoon|good evening|how are you)( there)?$/)) return makeReply("Hello! Lovely to have you here. How can I help you today?",context,generalSuggestions);
   if (match(s,/\b(are you (ai|a bot|real|human)|who are you|what are you|automated|chatbot)\b/)) return makeReply("I'm Klaria’s automated virtual receptionist. I can answer common questions about clinics, practices and visits. I'm not a human or a clinician.",context,["Talk to a person","Find a clinic","Plan a visit"]);
 
-  return makeReply("I’m not quite sure I understood that. I can help with clinic locations, our six practices, appointment preferences, coverage and speaking to reception. Could you tell me which of those you’re asking about?", {...context,pending:undefined},[...generalSuggestions,"Talk to a person"]);
+  return makeReply("I don’t have a reliable answer to that question in my basic information. You can explore Klaria’s story, practices, clinics and visit planning below, or try asking again.", {...context,pending:undefined},[...generalSuggestions,"Talk to a person"]);
 }

@@ -69,3 +69,25 @@ test("network-wide practices do not imply clinic-level availability",()=>{
   assert.match(reply.text,/Availability at Klaria Nhyiaeso needs to be confirmed/);
   assert.equal(reply.actions?.[0].href,"/contact?service=opt&location=kumasi");
 });
+
+test("the model receives brand story, values, services and partnership context, not just booking scripts",async()=>{
+  const q="What is Klaria all about?";
+  const generated={text:"Klaria is a Ghanaian outpatient network founded in Accra in 2016. It offers six practices and aims to make care easier to understand.",intent:"info",destination:"about",practice:null,location:null};
+  const mock=(async(_url:RequestInfo|URL,init?:RequestInit)=>{
+    const body=JSON.parse(init?.body as string);
+    assert.match(body.messages[0].content,/Empathy first/);
+    assert.match(body.messages[0].content,/Growth and development reviews/);
+    assert.match(body.messages[0].content,/Corporate outpatient care/);
+    return response(generated);
+  }) as typeof fetch;
+  const result=await conversationalReply({question:q,context:{},history:[]},"test-token",mock);
+  assert.equal(result.source,"live");
+  assert.equal(result.reply.text,generated.text);
+  assert.equal(result.reply.actions?.[0].href,"/about");
+});
+test("an offline brand question still gets useful information",async()=>{
+  const result=await conversationalReply({question:"What is Klaria all about?",context:{},history:[]},undefined);
+  assert.equal(result.source,"local");
+  assert.match(result.reply.text,/founded in Accra in 2016/);
+  assert.equal(result.reply.actions?.[0].href,"/about");
+});

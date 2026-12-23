@@ -157,7 +157,7 @@ function Hero() {
                   <span className="text-muted-foreground font-normal text-sm ml-1">· 1,200+ reviews</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Patient experiences across Accra and Kumasi
+                  Trusted by patients across Ghana
                 </p>
               </div>
             </motion.div>

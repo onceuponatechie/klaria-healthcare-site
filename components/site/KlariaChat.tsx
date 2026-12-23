@@ -111,7 +111,7 @@ export function KlariaChat() {
     if(protectedAnswer || quickReply){finish(protectedAnswer??fallback);return;}
     const controller=new AbortController();
     request.current=controller;
-    const timeout=window.setTimeout(()=>controller.abort(),10000);
+    const timeout=window.setTimeout(()=>controller.abort(),16000);
     void (async()=>{
       try {
         const result=await fetch("/api/receptionist",{
@@ -143,6 +143,7 @@ export function KlariaChat() {
     setMessages([first]);
     setDraft("");
     setConversation({});
+    setLiveUnavailable(false);
     setResponding(false);
     input.current?.focus();
   }
@@ -181,7 +182,7 @@ export function KlariaChat() {
               <Dialog.Close asChild><button type="button" aria-label="Minimise chat" title="Minimise chat" className="grid place-items-center w-9 h-9 rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ChevronDown className="w-5 h-5"/></button></Dialog.Close>
             </header>
             <div className="bg-primary-soft/70 border-b border-border px-4 py-2 text-[11px] leading-relaxed text-muted-foreground">
-              Ask about Klaria’s care and visits. General questions may be processed by AI. Please don&apos;t share personal or medical details.
+              Ask me anything about Klaria, its services or visits. General questions may be processed by AI. Please don&apos;t share personal or medical details.
             </div>
             <div ref={list} data-lenis-prevent role="log" aria-label="Conversation with Klaria" aria-live="polite" aria-relevant="additions" className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-surface px-4 py-5 space-y-4">
               {messages.map(message => message.role === "visitor"
@@ -206,8 +207,8 @@ export function KlariaChat() {
                 <button type="button" onClick={()=>submit("Talk to a person",true)} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline disabled:opacity-60"><Headset className="w-4 h-4 text-primary"/>Talk to a person</button>
                 <a href="tel:112" className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:underline"><Phone className="w-3 h-3 shrink-0" />Emergency? Call 112 (Ghana)</a>
               </div>
-              <form onSubmit={e=>{e.preventDefault();submit(draft);}} className="rounded-2xl border border-border focus-within:border-primary/60 flex items-center gap-2 pl-3 pr-1.5 py-1.5 bg-background">
-                <input ref={input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={MAX_LENGTH} placeholder="Type your question…" aria-label="Your message" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm py-2 outline-none placeholder:text-muted-foreground" />
+              <form onSubmit={e=>{e.preventDefault();submit(draft);}} className="rounded-2xl border border-border focus-within:border-primary/40 flex items-center gap-2 pl-3 pr-1.5 py-1.5 bg-background">
+                <input ref={input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={MAX_LENGTH} placeholder="Type your question…" aria-label="Your message" autoComplete="off" className="klaria-chat-input min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm py-2 outline-none placeholder:text-muted-foreground" />
                 <button type="submit" disabled={!draft.trim()||responding} aria-label="Send message" className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-foreground text-background hover:bg-foreground/90 disabled:bg-secondary disabled:text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"><ArrowUp className="w-5 h-5"/></button>
               </form>
               <p className="text-[10px] text-center text-muted-foreground leading-tight">{liveUnavailable ? "Live replies unavailable · Basic assistance" : "Automated replies · General enquiries only"}</p>

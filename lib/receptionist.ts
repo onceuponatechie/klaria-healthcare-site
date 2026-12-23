@@ -1,6 +1,5 @@
 // The local receptionist is deliberately limited to site information and
-// non-clinical navigation. No messages are stored or sent to a service.
-// A future language-model adapter can return the same Reply shape.
+// non-clinical navigation. It also supplies the safe offline fallback for live chat.
 import { locations, practices } from "./clinic";
 
 type PracticeId = (typeof practices)[number]["id"];
@@ -20,6 +19,7 @@ export type Reply = {
   actions?: ChatAction[];
   handoff?: { clinic: string; practice: string; reason: string };
   urgent?: boolean;
+  localOnly?: boolean;
 };
 
 const practicePatterns: Record<PracticeId, RegExp> = {
@@ -87,6 +87,7 @@ function handoff(context: ChatContext): Reply {
   return {
     text:"Of course. Let’s get your enquiry ready for Klaria’s reception team. I’ve included the details we’ve discussed so you won’t have to start from scratch.",
     context:{...context,topic:"handoff",pending:undefined},
+    localOnly:true,
     handoff:{clinic:l?.name ?? "Not selected",practice:p?.name ?? "Not selected",reason:context.topic === "booking" ? "Visit planning" : context.topic === "coverage" || context.topic === "fees" ? "Coverage and fees" : "General enquiry"},
     suggestions:["Plan a visit","Ask another question"],
   };
@@ -100,14 +101,14 @@ export function answerReceptionist(input: string, previous: ChatContext = {}): R
 
   // Direct potentially urgent or personal medical questions to appropriate care;
   // the chat does not evaluate, diagnose, prescribe or provide symptom triage.
-  if (match(s, /\b(emergenc(?:y|ies)|urgent medical|accident|road crash|car crash|seriously injured|badly injured|chest pain|cant breathe|cannot breathe|difficulty breathing|unconscious|severe bleeding|overdose|stroke|heart attack|suicid(?:al|e)|kill myself)\b/)) {
-    return {...makeReply("If someone is seriously injured or this may be a medical emergency, call your local emergency service now. In Ghana, call 112. Please don’t wait for a chat reply or reception handoff. This chat cannot assess symptoms or dispatch emergency help.", {...previous,pending:undefined}, undefined, [{label:"Call emergency services (Ghana)",href:"tel:112"}]), urgent:true};
+  if (match(s, /\b(emergenc(?:y|ies)|urgent medical|accident|road crash|car crash|seriously injured|badly injured|faint(?:ed|ing)|passed out|not breathing|choking|chest pain|cant breathe|cannot breathe|difficulty breathing|unconscious|severe bleeding|overdose|stroke|heart attack|suicid(?:al|e)|kill myself)\b/)) {
+    return {...makeReply("If someone is seriously injured or this may be a medical emergency, call your local emergency service now. In Ghana, call 112. Please don’t wait for a chat reply or reception handoff. This chat cannot assess symptoms or dispatch emergency help.", {...previous,pending:undefined}, undefined, [{label:"Call emergency services (Ghana)",href:"tel:112"}]), urgent:true,localOnly:true};
   }
   if (match(s, /\b(talk|speak|chat|connect|contact|call|message|reach|transfer)\b.*\b(person|human|reception|receptionist|agent|staff|someone|doctor|nurse|team|whatsapp)\b|\b(real person|human agent|whatsapp|phone number|telephone|talk to someone|customer support|live agent|email address)\b/) || s === "human" || s === "receptionist" || s === "agent" || s === "phone" || s === "contact") {
     return handoff(context);
   }
   if (match(s, /\b(diagnos(?:e|is)|prescri(?:be|ption)|dosage|dose|what (medicine|drug|medication)|is it safe|what should i take|how to treat|symptom[s]?|i (feel (sick|unwell|dizzy|ill)|am feeling (sick|unwell|dizzy)|am experiencing|have (a fever|a headache|pain|a rash|nausea|cough|a cough))|my (head|chest|stomach|back|leg|arm|child|baby|blood pressure) (hurts|is|has|feels|isnt)|pain in|fever|headache|dizziness|sore throat|rash|blood pressure is|can i take|should i take)\b/)) {
-    return makeReply("I'm sorry you're dealing with that. I'm a virtual receptionist, not a clinician, so I can't assess symptoms or recommend treatment. A qualified healthcare professional can advise you based on your situation.\n\nIf you already know the practice you want, I can help you find it or plan a visit.", {...previous,pending:undefined}, ["Our specialties","Plan a visit","Talk to a person"], [{label:"Explore practices",href:"/services"}]);
+    return {...makeReply("I'm sorry you're dealing with that. I'm a virtual receptionist, not a clinician, so I can't assess symptoms or recommend treatment. A qualified healthcare professional can advise you based on your situation.\n\nIf you already know the practice you want, I can help you find it or plan a visit.", {...previous,pending:undefined}, ["Our specialties","Plan a visit","Talk to a person"], [{label:"Explore practices",href:"/services"}]),localOnly:true};
   }
 
   if (match(s, /\b(nigeria|nigerian|lagos|abuja|ibadan|port harcourt|kenya|nairobi|south africa|outside ghana)\b/)) {

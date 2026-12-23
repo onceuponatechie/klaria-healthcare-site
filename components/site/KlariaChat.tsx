@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, ArrowUpRight, Check, ChevronDown, ClipboardCopy, Headset, HeartPulse, MessageCircle, Phone, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { answerReceptionist, welcomeReply, type ChatContext, type Reply } from "@/lib/receptionist";
+import { MAX_HISTORY_TURNS, protectedReply, safeForHistory, type ConversationTurn } from "@/lib/receptionist-conversation";
 
 type Message = { id: number; role: "assistant"; reply: Reply } | { id: number; role: "visitor"; text: string };
 
@@ -47,6 +48,10 @@ export function KlariaChat() {
   const [draft,setDraft] = useState("");
   const [responding,setResponding] = useState(false);
   const [conversation,setConversation] = useState<ChatContext>({});
+  const [liveUnavailable,setLiveUnavailable] = useState(false);
+  const history = useRef<ConversationTurn[]>([]);
+  const request = useRef<AbortController|null>(null);
+  const requestSequence = useRef(0);
   const nextId = useRef(1);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef(false);
@@ -56,7 +61,13 @@ export function KlariaChat() {
   const reduceMotion=useReducedMotion();
 
   useEffect(() => {
-    return () => {if(timer.current) clearTimeout(timer.current);};
+    return () => {
+      if(timer.current)clearTimeout(timer.current);
+      request.current?.abort();
+      // Invalidate the latest request; this ref is a sequence number, not a DOM node.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      requestSequence.current++;
+    };
   },[]);
 
   useEffect(() => {
@@ -65,30 +76,68 @@ export function KlariaChat() {
     if (area) area.scrollTo({top:area.scrollHeight,behavior:reduceMotion?"instant":"smooth"});
   },[messages,responding,open,reduceMotion]);
 
-  function submit(value:string) {
+  function submit(value:string, quickReply = false) {
     const message=value.trim().slice(0,MAX_LENGTH);
     if(!message || pending.current) return;
-    const answer=answerReceptionist(message,conversation);
+    const fallback=answerReceptionist(message,conversation);
+    const protectedAnswer=protectedReply(message,conversation,fallback);
     const visitorMessage:Message={id:nextId.current++,role:"visitor",text:message};
     setMessages(prev=>[...prev.slice(-(MAX_MESSAGES-1)),visitorMessage]);
     setDraft("");
     setResponding(true);
     pending.current=true;
-    const deliver=()=>{
+    const sequence=++requestSequence.current;
+    const deliver=(answer:Reply)=>{
+      if(sequence!==requestSequence.current)return;
       setConversation(answer.context);
       setMessages(prev=>[...prev.slice(-(MAX_MESSAGES-1)),{id:nextId.current++,role:"assistant",reply:answer}]);
+      if(!answer.localOnly && !answer.urgent && !answer.handoff && safeForHistory(message,answer.text)){
+        history.current=[...history.current,{question:message,answer:answer.text}].slice(-MAX_HISTORY_TURNS);
+      }
       setResponding(false);
       pending.current=false;
       timer.current=null;
+      request.current=null;
     };
-    // Emergency messages bypass the presentation delay.
-    if (answer.urgent) deliver();
-    else timer.current=setTimeout(deliver,2000);
+    if(protectedAnswer?.urgent){deliver(protectedAnswer);return;}
+    const minimumDelay = new Promise<void>(resolve=>{timer.current=setTimeout(resolve,2000);});
+    const finish=(answer:Reply)=>{
+      if(sequence!==requestSequence.current)return;
+      if(answer.urgent){if(timer.current)clearTimeout(timer.current);deliver(answer);}
+      else void minimumDelay.then(()=>deliver(answer));
+    };
+    // Emergency, clinical/privacy and human handoff requests never leave the browser.
+    // Suggested replies and routing shortcuts also preserve the deterministic flow.
+    if(protectedAnswer || quickReply){finish(protectedAnswer??fallback);return;}
+    const controller=new AbortController();
+    request.current=controller;
+    const timeout=window.setTimeout(()=>controller.abort(),10000);
+    void (async()=>{
+      try {
+        const result=await fetch("/api/receptionist",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({question:message,context:conversation,history:history.current}),
+          signal:controller.signal,
+        });
+        if(!result.ok)throw new Error("Live chat unavailable");
+        const data=await result.json() as {reply?:Reply;source?:"live"|"local";reason?:string};
+        if(sequence!==requestSequence.current)return;
+        if(!data.reply||typeof data.reply.text!=="string"||!data.reply.context)throw new Error("Invalid reply");
+        setLiveUnavailable(data.source!=="live" && data.reason!=="protected");
+        finish(data.reply);
+      }catch{
+        if(sequence===requestSequence.current){setLiveUnavailable(true);finish(fallback);}
+      }finally{window.clearTimeout(timeout);}
+    })();
   }
 
   function restart() {
     if(timer.current) clearTimeout(timer.current);
     timer.current=null;
+    requestSequence.current++;
+    request.current?.abort();
+    request.current=null;
+    history.current=[];
     pending.current=false;
     nextId.current=1;
     setMessages([first]);
@@ -132,7 +181,7 @@ export function KlariaChat() {
               <Dialog.Close asChild><button type="button" aria-label="Minimise chat" title="Minimise chat" className="grid place-items-center w-9 h-9 rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ChevronDown className="w-5 h-5"/></button></Dialog.Close>
             </header>
             <div className="bg-primary-soft/70 border-b border-border px-4 py-2 text-[11px] leading-relaxed text-muted-foreground">
-              Ask about visits, locations or coverage. Please don&apos;t share personal or medical details.
+              Ask about Klaria’s care and visits. General questions may be processed by AI. Please don&apos;t share personal or medical details.
             </div>
             <div ref={list} data-lenis-prevent role="log" aria-label="Conversation with Klaria" aria-live="polite" aria-relevant="additions" className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-surface px-4 py-5 space-y-4">
               {messages.map(message => message.role === "visitor"
@@ -149,19 +198,19 @@ export function KlariaChat() {
               )}
               {responding && <div role="status" className="flex items-center gap-2.5"><span className="grid place-items-center w-7 h-7 shrink-0 rounded-full bg-primary-soft text-primary"><HeartPulse className="w-4 h-4"/></span><div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-white px-3.5 py-2.5"><span aria-hidden className="flex items-center gap-1">{[0,1,2].map(i=><span key={i} className="w-1.5 h-1.5 rounded-full bg-primary/70 motion-safe:animate-bounce" style={{animationDelay:`${i * 150}ms`,animationDuration:"900ms"}} />)}</span><span className="sr-only">Preparing a reply…</span></div></div>}
               {!responding && activeReply?.suggestions?.length ? <div className="pl-9 flex flex-wrap gap-1.5" aria-label="Suggested replies">
-                {activeReply.suggestions.map(s=><button type="button" key={s} onClick={()=>submit(s)} className="border border-primary/25 rounded-full bg-white px-3 py-1.5 text-xs leading-5 font-semibold text-foreground hover:border-primary hover:text-primary hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{s}</button>)}
+                {activeReply.suggestions.map(s=><button type="button" key={s} onClick={()=>submit(s,true)} className="border border-primary/25 rounded-full bg-white px-3 py-1.5 text-xs leading-5 font-semibold text-foreground hover:border-primary hover:text-primary hover:bg-primary-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{s}</button>)}
               </div>:null}
             </div>
             <footer className="shrink-0 bg-card border-t border-border px-4 pt-2.5 pb-3 space-y-2">
               <div className="flex justify-between gap-2 items-center">
-                <button type="button" onClick={()=>submit("Talk to a person")} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline disabled:opacity-60"><Headset className="w-4 h-4 text-primary"/>Talk to a person</button>
+                <button type="button" onClick={()=>submit("Talk to a person",true)} disabled={responding} className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline disabled:opacity-60"><Headset className="w-4 h-4 text-primary"/>Talk to a person</button>
                 <a href="tel:112" className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:underline"><Phone className="w-3 h-3 shrink-0" />Emergency? Call 112 (Ghana)</a>
               </div>
               <form onSubmit={e=>{e.preventDefault();submit(draft);}} className="rounded-2xl border border-border focus-within:border-primary/60 flex items-center gap-2 pl-3 pr-1.5 py-1.5 bg-background">
                 <input ref={input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={MAX_LENGTH} placeholder="Type your question…" aria-label="Your message" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm py-2 outline-none placeholder:text-muted-foreground" />
                 <button type="submit" disabled={!draft.trim()||responding} aria-label="Send message" className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-foreground text-background hover:bg-foreground/90 disabled:bg-secondary disabled:text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"><ArrowUp className="w-5 h-5"/></button>
               </form>
-              <p className="text-[10px] text-center text-muted-foreground leading-tight">Automated replies · Messages stay on your device</p>
+              <p className="text-[10px] text-center text-muted-foreground leading-tight">{liveUnavailable ? "Live replies unavailable · Basic assistance" : "Automated replies · General enquiries only"}</p>
             </footer>
           </motion.section>
         </Dialog.Content>

@@ -36,6 +36,7 @@ import act4 from "@/assets/doc-action-4.jpg";
 import act5 from "@/assets/doc-action-5.jpg";
 import { patientFaqs } from "@/lib/clinic";
 import { QuickVisitPlanner } from "@/components/site/AppointmentPlanner";
+import { VisitLink } from "@/components/site/VisitLink";
 import sDent from "@/assets/service-dentistry.jpg";
 import sOpt from "@/assets/service-optometry.jpg";
 import sPhy from "@/assets/service-physio.webp";
@@ -152,11 +153,11 @@ function Hero() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1 text-foreground font-bold text-base">
-                  4.8 <Star className="w-4 h-4 fill-primary text-primary shrink-0" />
-                  <span className="text-muted-foreground font-normal text-sm ml-1">/ 1,200+ reviews</span>
+                  4.8/5 <Star className="w-4 h-4 fill-primary text-primary shrink-0" />
+                  <span className="text-muted-foreground font-normal text-sm ml-1">· 1,200+ reviews</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Trusted by 8,400+ patients across Africa
+                  Patient experiences across Accra and Kumasi
                 </p>
               </div>
             </motion.div>
@@ -244,7 +245,7 @@ function Hero() {
                     transition={{ delay: 1.1 + i * 0.1 }}
                     className={`text-center text-[10px] sm:text-[11px] font-bold py-1.5 rounded-md ${i === 1 ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-foreground"}`}
                   >
-                    <Link href={`/contact?time=${encodeURIComponent(t)}`} className="block">{t}</Link>
+                    <VisitLink href={`/contact?time=${encodeURIComponent(t)}`} className="block">{t}</VisitLink>
                   </motion.div>
                 ))}
               </div>
@@ -279,6 +280,7 @@ function MagneticButton({
     });
   };
   const isHash = to.startsWith("#");
+  const PageLink = to.startsWith("/contact") ? VisitLink : Link;
   return (
     <motion.div
       animate={{ x: pos.x, y: pos.y }}
@@ -306,7 +308,7 @@ function MagneticButton({
           )}
         </a>
       ) : (
-        <Link
+        <PageLink
           ref={ref}
           href={to}
           onMouseMove={onMove}
@@ -324,7 +326,7 @@ function MagneticButton({
               <ArrowUpRight className="w-3.5 h-3.5 magnetic-arrow" />
             </span>
           )}
-        </Link>
+        </PageLink>
       )}
     </motion.div>
   );

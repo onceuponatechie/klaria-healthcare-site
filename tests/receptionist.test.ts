@@ -20,15 +20,19 @@ test("insurance and pricing are presented as needing confirmation",()=>{
   assert.match(reply("What is the fee for Dentistry?").text,/don't have a verified fee list/);
 });
 
-test("human handoff is a demo and retains only selected routing details",()=>{
+test("human handoff prepares a reception enquiry without promising contact",()=>{
   const r=reply("Talk to a person",{practice:"phy",location:"kumasi",topic:"booking"});
   assert.deepEqual(r.handoff,{clinic:"Klaria Nhyiaeso",practice:"Physiotherapy",reason:"Visit planning"});
-  assert.match(r.text,/won't be sent/);
+  assert.match(r.text,/enquiry ready for Klaria’s reception team/);
 });
 
 test("clinical requests stay within non-clinical scope",()=>{
   assert.match(reply("What medicine should I take for a headache?").text,/can't assess symptoms/);
   assert.match(reply("I have chest pain").text,/emergency service/);
+  const urgent = reply("Someone had an accident, where should I go?");
+  assert.equal(urgent.urgent,true);
+  assert.equal(urgent.actions?.[0]?.href,"tel:112");
+  assert.equal(urgent.handoff,undefined);
 });
 
 test("the assistant does not invent other clinics, fees, opening hours or bookings",()=>{

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, ArrowRight, Building2, HeartPulse, ShieldCheck, CalendarCheck, ClipboardList } from "lucide-react";
+import { MapPin, ArrowUpRight, ArrowRight, Building2, HeartPulse, ShieldCheck, CalendarCheck, ClipboardList } from "lucide-react";
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import { InnerCareCTA } from "@/components/site/InnerCareCTA";
 import { locations } from "@/lib/clinic";
-import clinic from "@/assets/clinic-interior.jpg";
+import clinic from "@/assets/locations-reception.webp";
 
 export const metadata: Metadata = {title:"Our clinics | Klaria Health",description:"Find Klaria's three outpatient clinics in Accra and Kumasi, Ghana."};
 export default function LocationsPage() {
@@ -37,7 +37,10 @@ export default function LocationsPage() {
           <h3 className="text-2xl font-bold mt-1">{l.name}</h3>
           <p className="text-muted-foreground">{l.description}</p>
           <div className="border-t border-border pt-4 flex gap-2.5 items-start flex-1"><MapPin className="w-4 h-4 text-primary mt-1 shrink-0"/><p className="text-sm font-semibold">{l.address}, Ghana</p></div>
-          <Link href={`/contact?location=${l.id}`} className="group inline-flex items-center justify-between gap-2 font-semibold text-primary pt-2">Plan a visit here <ArrowRight className="w-4 h-4 magnetic-arrow"/></Link>
+          <div className="flex flex-col gap-3 pt-1">
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.district}, ${l.city}, Ghana`)}`} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary">View neighbourhood <ArrowUpRight className="w-3.5 h-3.5"/></a>
+            <Link href={`/contact?location=${l.id}`} className="group inline-flex items-center justify-between gap-2 font-semibold text-primary pt-2">Plan a visit here <ArrowRight className="w-4 h-4 magnetic-arrow"/></Link>
+          </div>
         </article></Reveal>)}</div>
       </div>
     </section>

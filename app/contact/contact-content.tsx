@@ -7,7 +7,7 @@ import { MapPin, ShieldCheck, MessageCircle, ArrowRight, ClipboardList, Calendar
 import { PageShell, Reveal, SectionEyebrow } from "@/components/site/PageShell";
 import { AppointmentPlanner } from "@/components/site/AppointmentPlanner";
 import { locations } from "@/lib/clinic";
-import clinic from "@/assets/clinic-interior.jpg";
+import clinic from "@/assets/contact-reception.webp";
 
 export default function ContactContent({service, location, date, time}: {service?:string;location?:string;date?:string;time?:string}) {
   return <PageShell>

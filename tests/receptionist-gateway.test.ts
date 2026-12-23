@@ -61,3 +61,11 @@ test("model cannot create arbitrary navigation or confirm an appointment",()=>{
   assert.equal(new URL(href!,"https://site.test").searchParams.get("service"),"ped");
   assert.match(r.text,/not a confirmed appointment/);
 });
+
+test("network-wide practices do not imply clinic-level availability",()=>{
+  const request={question:"And can I explore care for my eyes there as well?",context:{location:"kumasi" as const},history:[]};
+  const model=decodeModelReply(JSON.stringify({text:"Yes, Klaria Nhyiaeso offers Optometry.",intent:"info",destination:"locations",practice:"opt",location:"kumasi"}))!;
+  const reply=modelToReply(model,request);
+  assert.match(reply.text,/Availability at Klaria Nhyiaeso needs to be confirmed/);
+  assert.equal(reply.actions?.[0].href,"/contact?service=opt&location=kumasi");
+});

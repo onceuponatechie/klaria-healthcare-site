@@ -135,7 +135,7 @@ function Hero() {
           <Reveal delay={0.5}>
             <motion.div
               whileHover={{ y: -3 }}
-              className="mt-6 rounded-3xl bg-card p-5 sm:p-6 shadow-soft flex items-center gap-5 max-w-md"
+              className="mt-6 rounded-3xl bg-card p-4 sm:p-6 shadow-soft flex items-center gap-3 sm:gap-5 max-w-md"
             >
               <div className="flex -space-x-3 shrink-0">
                 {[doc1, doc2, doc3, doc4].map((d, i) => (
@@ -146,7 +146,7 @@ function Hero() {
                     transition={{ delay: 1 + i * 0.1 }}
                     src={d.src}
                     alt=""
-                    className="w-11 h-11 rounded-full ring-2 ring-card object-cover"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-full ring-2 ring-card object-cover"
                     loading="lazy"
                   />
                 ))}
